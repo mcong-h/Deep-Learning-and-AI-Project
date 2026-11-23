@@ -1,0 +1,47 @@
+{
+  "unit_tests": {
+    "command": "python -m unittest discover -s tests -v",
+    "passed": 11,
+    "failed": 0
+  },
+  "syntax_compilation": true,
+  "cli_help": [
+    "inspect_dataset",
+    "prepare_detection_dataset",
+    "train_detector",
+    "evaluate_detector",
+    "predict_detector"
+  ],
+  "prepared_dataset_audit": "pass_with_warnings",
+  "training_dry_run": {
+    "completed": true,
+    "weights_loaded": false,
+    "training_started": false
+  },
+  "integration": {
+    "description": "Actual Ultralytics API using a random 49-class checkpoint and two synthetic 64x64 images",
+    "evaluation": true,
+    "prediction": true,
+    "model_training": false
+  },
+  "diagnostic_figures": {
+    "synthetic_fixture_only": true,
+    "verified_categories": 6
+  },
+  "original_documentation_preserved": true,
+  "ignore_rules_verified": true,
+  "code_review": {
+    "fixed": [
+      "Abort on NMS timeout to avoid artificial zero scores",
+      "Verify actual evaluated image count, including empty-GT images"
+    ]
+  },
+  "research_model_performance_available": false,
+  "original_dataset_audit": "fails strict detection format with exactly 1349 polygon rows",
+  "original_images_unchanged": true,
+  "polygon_conversion_validation": {
+    "source_annotation_rows": 50305,
+    "converted_polygon_rows": 1349,
+    "paired_images": 8043
+  }
+}

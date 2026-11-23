@@ -1,0 +1,27 @@
+{
+  "status": "cuda_handoff_prepared",
+  "training_complete": false,
+  "heldout_evaluations": 0,
+  "completed_epochs": 0,
+  "completed_batches": 2,
+  "requested_batch": 16,
+  "device": "mps",
+  "reason": "8 GiB M1 under severe memory pressure; no progress after first 2 batches over >17 minutes. Stopped own process; did not change batch without approval.",
+  "attempt_directory": "runs/laundry_yolov8n_clean_baseline_batch16_stalled",
+  "stopped_at_utc": "2026-11-23T20:05:19.584893+00:00",
+  "pending_options": [
+    "MPS batch4",
+    "continue batch16",
+    "provided CUDA environment"
+  ],
+  "verification": {
+    "unit_tests_passed": 12,
+    "frozen_label_files_verified": 8043,
+    "confirmed_validation_corrections": 1,
+    "test_corrections": 0,
+    "prior_prepared_label_unchanged": true,
+    "static_review": "No high-severity findings; mutation preflight improved"
+  },
+  "local_training_allowed": false,
+  "next_action": "User runs the committed Colab workflow on CUDA; no further local training authorized"
+}

@@ -1,0 +1,12 @@
+[
+  {
+    "image_id": "train/images/0-LM31BkAAv6VIS8_KJRqbUvCq28BLgWFFgYHhXCJlA_jpg.rf.75a22044ed2096cedcce31038f5cff56.jpg",
+    "label_path": "valid/labels/train/0-LM31BkAAv6VIS8_KJRqbUvCq28BLgWFFgYHhXCJlA_jpg.rf.75a22044ed2096cedcce31038f5cff56.txt",
+    "gt_id": 3,
+    "before_sha256": "188048536ee424d066e0b112ed718c190ffd463b00f2cee3ce1a52a4fa9a8143",
+    "after_sha256": "1f2e92e32452fc6005cfecc1ffc517dae138f783887e4fe4e0b2e2a245e461ad",
+    "old_line": "1 0.05390625 0.16484375 0.075 0.090625\n",
+    "new_line": "5 0.05390625 0.16484375 0.075 0.090625\n",
+    "original_dataset_modified": false
+  }
+]

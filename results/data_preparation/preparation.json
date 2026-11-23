@@ -1,0 +1,9 @@
+{
+  "images": 8043,
+  "converted_polygon_rows": 1349,
+  "hardlinks": 8043,
+  "copies": 0,
+  "rule": "Normalized polygon min/max enclosing axis-aligned box",
+  "source_yaml_sha256": "96d1fa0449f56040d8eda6942c5e33657978abbb2c6d3871589b34c5173beea5",
+  "notes": "Image hardlinks share source bytes: do not edit either image set in place. Labels are separate files."
+}

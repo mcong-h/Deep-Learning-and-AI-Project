@@ -1,0 +1,26 @@
+[
+  {
+    "image_id": "train/images/0-LM31BkAAv6VIS8_KJRqbUvCq28BLgWFFgYHhXCJlA_jpg.rf.02047999bab099353e6682d7c158cdcd.jpg",
+    "objects": 45
+  },
+  {
+    "image_id": "train/images/0-LM31BkAAv6VIS8_KJRqbUvCq28BLgWFFgYHhXCJlA_jpg.rf.2770bba431dd9fc6101cd1ecfc910d2e.jpg",
+    "objects": 43
+  },
+  {
+    "image_id": "train/images/0-LM31BkAAv6VIS8_KJRqbUvCq28BLgWFFgYHhXCJlA_jpg.rf.3ac8b9728f4b0e2afd6df84dabc4ab2b.jpg",
+    "objects": 45
+  },
+  {
+    "image_id": "train/images/0-LM31BkAAv6VIS8_KJRqbUvCq28BLgWFFgYHhXCJlA_jpg.rf.683dd00d055657e5ff6183abf3e5f23a.jpg",
+    "objects": 45
+  },
+  {
+    "image_id": "train/images/img97_jpg.rf.4523c67b2fa48ccd41c3b7c4707a578d.jpg",
+    "objects": 5
+  },
+  {
+    "image_id": "test/images/eqwr_jpg.rf.093c5d342c52d7bd6fdb8525dc9f6d48.jpg",
+    "objects": 14
+  }
+]

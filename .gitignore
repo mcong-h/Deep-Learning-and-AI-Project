@@ -29,3 +29,20 @@ data/raw/
 # Editor settings
 .vscode/
 .idea/
+
+# Care-symbol perception datasets and runtime artifacts
+/data/laundry_symbols_yolov8/
+/data/laundry_symbols_detection/
+Laundry Symbols.v1i.yolov8/
+runs/
+*.cache
+*.onnx
+*.engine
+*.tflite
+*.resolved.yaml
+.pytest_cache/
+
+/data/laundry_symbols_clean/
+
+# Local duplicate copies of prepared datasets (e.g. Finder/iCloud copies)
+/data/laundry_symbols_clean*/

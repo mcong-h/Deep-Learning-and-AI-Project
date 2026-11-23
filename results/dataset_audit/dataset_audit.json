@@ -1,0 +1,74 @@
+{
+  "status": "pass_with_warnings",
+  "class_count": 49,
+  "total_images": 8043,
+  "total_objects": 50305,
+  "raw_annotation_rows": 50305,
+  "splits": {
+    "train": {
+      "images": 5645,
+      "label_files": 5645,
+      "objects": 34770,
+      "raw_annotation_rows": 34770,
+      "empty_labels": 0,
+      "missing_labels": 0,
+      "orphan_labels": 0,
+      "unreadable_images": 0,
+      "dimensions": {
+        "640x640": 5645
+      },
+      "image_modes": {
+        "RGB": 5645
+      }
+    },
+    "val": {
+      "images": 1587,
+      "label_files": 1587,
+      "objects": 10360,
+      "raw_annotation_rows": 10360,
+      "empty_labels": 0,
+      "missing_labels": 0,
+      "orphan_labels": 0,
+      "unreadable_images": 0,
+      "dimensions": {
+        "640x640": 1587
+      },
+      "image_modes": {
+        "RGB": 1587
+      }
+    },
+    "test": {
+      "images": 811,
+      "label_files": 811,
+      "objects": 5175,
+      "raw_annotation_rows": 5175,
+      "empty_labels": 0,
+      "missing_labels": 0,
+      "orphan_labels": 0,
+      "unreadable_images": 0,
+      "dimensions": {
+        "640x640": 811
+      },
+      "image_modes": {
+        "RGB": 811
+      }
+    }
+  },
+  "errors": 0,
+  "annotation_image_warnings": 2,
+  "issue_counts": {
+    "tiny_box": 2
+  },
+  "path_warnings": [],
+  "source_groups": 383,
+  "cross_split_exact_image_groups": 2,
+  "cross_split_decoded_image_groups": 2,
+  "cross_split_source_groups": 379,
+  "largest_train_to_smallest_nonzero_ratio": 1152.2,
+  "notes": [
+    "Source grouping uses filename before .rf.; common filenames alone do not prove common source.",
+    "Bounding boxes are counted as supplied, including suspicious duplicates.",
+    "Structural pass does not establish split independence or semantic annotation correctness."
+  ],
+  "dataset_fingerprint": "d5fdb8fd8050e55517d3d63bf9a28730ffd002f0152c53821f6e05af07a566df"
+}

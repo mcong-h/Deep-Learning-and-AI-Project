@@ -1,0 +1,16 @@
+[
+  {
+    "image_id": "train/images/img12_jpg.rf.6c9e40e7cba144fa3d9cb57e449ab9c9.jpg",
+    "gt_id": 16,
+    "class_name": "60C",
+    "pixel_width": 1.0,
+    "pixel_height": 42.0
+  },
+  {
+    "image_id": "train/images/img12_jpg.rf.c6157fbc1e8734ad17e9a7de0d8f11cb.jpg",
+    "gt_id": 21,
+    "class_name": "tumble_dry_medium",
+    "pixel_width": 1.0,
+    "pixel_height": 47.0
+  }
+]

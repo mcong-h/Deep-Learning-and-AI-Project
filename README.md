@@ -76,3 +76,15 @@ Research framing and literature review in progress. Implementation has not yet b
 
 ## Course
 Applied Deep Learning and AI — Fall 2026
+
+## Care-symbol detector first pass (2026-11-23)
+
+The current implementation isolates uncertainty in care-symbol recognition; material and color are known/manual metadata. Dataset audit, YOLOv8n training/evaluation scripts, confidence exports, and matching-based error analysis are available under `code/perception/`. No detector training was launched in this first pass. See [the baseline guide](docs/perception_baseline.md) and [the dataset audit summary](results/first_pass_summary.md) before starting a run. Earlier research framing above is retained as historical context.
+
+## Pre-training integrity follow-up
+
+A separate group-aware split and focused washing-symbol review are complete. See [the current integrity report](results/pretraining_integrity_report.md) for final counts, remaining annotation risks, and the next-run configuration. No training has been launched.
+
+### CUDA / Colab handoff
+
+The adjudicated clean split is frozen. The local MPS attempt was stopped without completing an epoch or evaluating held-out test data. Follow [the CUDA/Colab workflow](docs/colab_baseline.md) for the exact committed-branch setup, frozen-data archive verification, 30-epoch YOLOv8n training on CUDA 0, single held-out evaluation and research exports. Do not rebuild splits or rerun adjudication for this baseline.
