@@ -62,26 +62,30 @@ def symbol_scores(predictions, nclasses):
 
 
 def export_records(records, names, output_dir, iou_threshold=.5, examples_per_category=0,
-                   high_conf=.8, low_conf=.3):
+                   high_conf=.8, low_conf=.3, *, split='test'):
     """Stream one record per image, including images without detections or GT."""
     out = Path(output_dir)
-    out.mkdir(parents=True, exist_ok=True)
+    if split not in ('val', 'test'):
+        raise ValueError(f'Unsupported export split: {split}')
+    prefix = 'validation' if split == 'val' else 'test'
+    out.mkdir(parents=True, exist_ok=(split == 'test'))
     schemas = {
-        'test_predictions.csv': ['image_id','prediction_id','predicted_class_id','predicted_class_name','confidence',*COORDS],
-        'test_ground_truth.csv': ['image_id','gt_id','true_class_id','true_class_name',*COORDS],
-        'test_symbol_scores.csv': ['image_id',*names],
-        'test_detection_matches.csv': ['image_id','prediction_id','gt_id','status','reason','predicted_class_id','true_class_id','confidence','iou'],
-        'test_image_manifest.csv': ['image_id','ground_truth_count','prediction_count','tp','fp','fn'],
+        'predictions': ['image_id','prediction_id','predicted_class_id','predicted_class_name','confidence',*COORDS],
+        'ground_truth': ['image_id','gt_id','true_class_id','true_class_name',*COORDS],
+        'symbol_scores': ['image_id',*names],
+        'detection_matches': ['image_id','prediction_id','gt_id','status','reason','predicted_class_id','true_class_id','confidence','iou'],
+        'image_manifest': ['image_id','ground_truth_count','prediction_count','tp','fp','fn'],
     }
     counts, seen_images, example_counts, example_index = Counter(), set(), Counter(), []
     categories = ['correct_high_confidence','correct_low_confidence','wrong_high_confidence',
                   'wrong_low_confidence','missed_symbols','false_positives']
     with ExitStack() as stack:
         writers = {}
-        for filename, fields in schemas.items():
+        for table, fields in schemas.items():
+            filename = f'{prefix}_{table}.csv'
             stream = stack.enter_context((out / filename).open('w', newline='', encoding='utf-8'))
-            writers[filename] = csv.DictWriter(stream, fieldnames=fields)
-            writers[filename].writeheader()
+            writers[table] = csv.DictWriter(stream, fieldnames=fields)
+            writers[table].writeheader()
         for record in records:
             image_id, preds, gt = record['image_id'], record['predictions'], record['ground_truth']
             if image_id in seen_images:
@@ -93,22 +97,22 @@ def export_records(records, names, output_dir, iou_threshold=.5, examples_per_ca
             counts.update(image_counts)
             for i, pred in enumerate(preds):
                 box, confidence = pred['box'], pred['confidence']
-                writers['test_predictions.csv'].writerow(dict(image_id=image_id, prediction_id=i,
+                writers['predictions'].writerow(dict(image_id=image_id, prediction_id=i,
                     predicted_class_id=box.class_id, predicted_class_name=names[box.class_id],
                     confidence=confidence, **box.coordinates()))
                 m = matched[i]
                 j = m['gt_index']
-                writers['test_detection_matches.csv'].writerow(dict(image_id=image_id, prediction_id=i,
+                writers['detection_matches'].writerow(dict(image_id=image_id, prediction_id=i,
                     gt_id=j, status=m['status'], reason=m['reason'], predicted_class_id=box.class_id,
                     true_class_id=gt[j].class_id if j is not None else '', confidence=confidence, iou=m['iou']))
             for j, box in enumerate(gt):
-                writers['test_ground_truth.csv'].writerow(dict(image_id=image_id, gt_id=j,
+                writers['ground_truth'].writerow(dict(image_id=image_id, gt_id=j,
                     true_class_id=box.class_id, true_class_name=names[box.class_id], **box.coordinates()))
             for j in missed:
-                writers['test_detection_matches.csv'].writerow(dict(image_id=image_id, gt_id=j, status='fn',
+                writers['detection_matches'].writerow(dict(image_id=image_id, gt_id=j, status='fn',
                     reason='unmatched_ground_truth', true_class_id=gt[j].class_id))
-            writers['test_symbol_scores.csv'].writerow(dict(image_id=image_id, **dict(zip(names, symbol_scores(preds,len(names))))))
-            writers['test_image_manifest.csv'].writerow(dict(image_id=image_id, ground_truth_count=len(gt),
+            writers['symbol_scores'].writerow(dict(image_id=image_id, **dict(zip(names, symbol_scores(preds,len(names))))))
+            writers['image_manifest'].writerow(dict(image_id=image_id, ground_truth_count=len(gt),
                 prediction_count=len(preds), **{k:image_counts[k] for k in ['tp','fp','fn']}))
             if examples_per_category and 'image_path' in record:
                 candidates = {c: [] for c in categories}
@@ -124,7 +128,8 @@ def export_records(records, names, output_dir, iou_threshold=.5, examples_per_ca
                 for category in categories:
                     if candidates[category] and example_counts[category] < examples_per_category:
                         focus_type, focus_index = candidates[category][0]
-                        file = Path('figures/detection_examples') / f'{category}_{example_counts[category]+1:02d}.jpg'
+                        folder = 'validation_detection_examples' if split == 'val' else 'detection_examples'
+                        file = Path('figures') / folder / f'{category}_{example_counts[category]+1:02d}.jpg'
                         draw_example(record, names, matched, focus_type, focus_index, out / file, category)
                         example_counts[category] += 1
                         example_index.append(dict(category=category, image_id=image_id, focus_type=focus_type,
@@ -138,7 +143,8 @@ def export_records(records, names, output_dir, iou_threshold=.5, examples_per_ca
                           'FN has no detection confidence; zero scores mean no retained detection, not confirmed absence.',
                           'Qualitative examples use the first qualifying object in sorted image order, at most one per image/category.',
                           'Categories with no qualifying detections stay empty; no examples are fabricated.'])
-    write_json(out / 'error_analysis.json', summary)
+    summary_file = 'validation_error_analysis.json' if split == 'val' else 'error_analysis.json'
+    write_json(out / summary_file, summary)
     return summary
 
 
