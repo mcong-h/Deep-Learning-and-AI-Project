@@ -14,7 +14,7 @@ from dataset_utils import Box, sha256_file, write_csv, write_json
 from detection_analysis import COORDS, box_iou
 from predict_detector import (BASELINE_CHECKPOINT_SHA256, BASELINE_FREEZE_SHA256,
                               initialize_inference)
-from runtime_utils import load_checkpoint, reject_incomplete_nms
+from runtime_utils import fp32_arguments, load_checkpoint, reject_incomplete_nms
 
 OFFICIAL = Path('results/official_baseline/baseline_20261203_173607.json')
 MANIFEST = Path('results/clean_split_manifest.csv')
@@ -165,6 +165,72 @@ def check_versions(actual, expected):
             raise ValueError(f'Expected {name}=={v}, found {actual.get(name)}. Use the pinned Colab environment.')
 
 
+def capture_predictor_settings(args):
+    values = vars(args)
+    settings = ('imgsz', 'batch', 'device', 'conf', 'iou', 'max_det',
+                'rect', 'augment', 'agnostic_nms', 'classes')
+    missing = set(settings) - values.keys()
+    if missing:
+        raise ValueError(f'Unverifiable predictor settings: {sorted(missing)}')
+    return {k: values[k] for k in (*settings, 'half', 'quantize') if k in values}
+
+
+def check_precision(args, backend_fp16, device, observed, images):
+    if not {'half', 'quantize'}.intersection(args):
+        raise ValueError('Missing predictor precision configuration')
+    if (('half' in args and args['half'] is not False) or
+            ('quantize' in args and args['quantize'] not in (None, 32))):
+        raise ValueError(f'Predictor precision differs from FP32: {args}')
+    if backend_fp16 is not False or device != 'cuda:0':
+        raise ValueError(f'Expected FP32 CUDA:0 backend, found fp16={backend_fp16}, device={device}')
+    expected = dict(input_dtypes=['torch.float32'], input_devices=['cuda:0'],
+                    parameter_dtypes=['torch.float32'], parameter_devices=['cuda:0'],
+                    autocast_enabled=[False], images_verified=images)
+    if observed != expected:
+        raise ValueError(f'Forward-pass precision differs from FP32 CUDA:0: {observed}')
+
+
+class ForwardPrecision:
+    """Observe the native module after backend setup/fusion, before its forward."""
+    def __init__(self):
+        self.values = {k: set() for k in ('input_dtypes', 'input_devices', 'parameter_dtypes',
+                                          'parameter_devices', 'autocast_enabled')}
+        self.calls = 0
+        self.images = 0
+        self.handle = None
+
+    def attach(self, predictor):
+        self.detach()
+        # Current AutoBackend delegates .model to its PyTorch backend. Legacy
+        # AutoBackend exposes the native module directly under the same name.
+        self.handle = predictor.model.model.register_forward_pre_hook(self.observe)
+
+    def detach(self):
+        if self.handle is not None:
+            self.handle.remove()
+            self.handle = None
+
+    def observe(self, module, inputs):
+        import torch
+        image = inputs[0]
+        self.values['input_dtypes'].add(str(image.dtype))
+        self.values['input_devices'].add(str(image.device))
+        self.values['autocast_enabled'].add(torch.is_autocast_enabled())
+        for parameter in module.parameters():
+            if parameter.is_floating_point():
+                self.values['parameter_dtypes'].add(str(parameter.dtype))
+                self.values['parameter_devices'].add(str(parameter.device))
+        self.calls += 1
+
+    def finish_image(self, previous_calls):
+        if self.calls <= previous_calls:
+            raise ValueError('No native forward pass observed for validation image')
+        self.images += 1
+
+    def evidence(self):
+        return dict(images_verified=self.images, **{k: sorted(v) for k, v in self.values.items()})
+
+
 def run(cpu_root, sample_root, weights, output):
     import cv2
     import platform
@@ -191,18 +257,29 @@ def run(cpu_root, sample_root, weights, output):
     output.mkdir(parents=True, exist_ok=False)
     model = load_checkpoint(weights, names)
     initialize_inference(42)
+    probe = ForwardPrecision()
+    model.add_callback('on_predict_start', probe.attach)
+    request = fp32_arguments()
     with reject_incomplete_nms():
         for r in sample:
             path = sample_root/r['image_path']
+            before = probe.calls
             result, = model.predict(source=[str(path)], stream=True, imgsz=640, batch=1, device='0',
                                     conf=.001, iou=.7, max_det=1000, agnostic_nms=False, augment=False,
-                                    half=False, save=False, verbose=False)
+                                    **request, save=False, verbose=False)
+            probe.finish_image(before)
             if Path(result.path).resolve() != path.resolve():
                 raise ValueError('Unexpected image returned by predictor')
             boxes = result.boxes
             if boxes is not None:
                 for cls, conf, xywh in zip(boxes.cls.tolist(), boxes.conf.tolist(), boxes.xywhn.tolist(), strict=True):
                     gpu[r['image_id'], names[int(cls)]].append((conf, *xywh))
+    probe.detach()
+    args = capture_predictor_settings(model.predictor.args)
+    device = str(model.predictor.device)
+    fp16 = model.predictor.model.fp16
+    observed = probe.evidence()
+    check_precision(args, fp16, device, observed, len(sample))
     rows, pairs, result = compare([r['image_id'] for r in sample], names, cpu, gpu)
     write_csv(output/'image_class_differences.csv', rows, rows[0].keys())
     write_csv(output/'box_differences.csv', pairs, pairs[0].keys())
@@ -210,15 +287,11 @@ def run(cpu_root, sample_root, weights, output):
                   cuda_versions=versions, cpu_versions=metadata['versions'], python=platform.python_version(),
                   gpu=torch.cuda.get_device_name(0), cuda=torch.version.cuda, cudnn=torch.backends.cudnn.version(),
                   torch_float32_matmul_precision=torch.get_float32_matmul_precision(), opencv=cv2.__version__,
-                  predictor_args={key:getattr(model.predictor.args,key) for key in
-                                  ('imgsz','batch','device','conf','iou','max_det','rect','half',
-                                   'augment','agnostic_nms','classes')},
-                  actual_model_device=str(model.predictor.device), actual_model_fp16=bool(model.predictor.model.fp16), sample_sha256=sha256_file(sample_root/'sample.csv'),
+                  predictor_args=args, precision_request=request, forward_precision=observed,
+                  actual_model_device=device, actual_model_fp16=fp16, sample_sha256=sha256_file(sample_root/'sample.csv'),
                   cpu_reference_sha256=sha256_file(sample_root/'cpu_predictions.csv'), group_count=len(sample),
                   image_class_differences_sha256=sha256_file(output/'image_class_differences.csv'),
                   box_differences_sha256=sha256_file(output/'box_differences.csv'))
-    if result['actual_model_device'] != 'cuda:0' or result['actual_model_fp16']:
-        raise ValueError('Predictor did not use CUDA:0 FP32')
     write_json(output/'parity_result.json', result)
     print(result['decision'], result['metrics'])
 
@@ -237,6 +310,8 @@ def validate_evidence(path):
                     cpu_reference_sha256='853ee6222bdddfdea726e2e1d84f16de744b0d3933bd142cbbb8315b3c165e0a')
     if any(result.get(key) != v for key,v in expected.items()):
         raise ValueError('Parity evidence is incomplete or differs from the registered protocol')
+    check_precision(result['predictor_args'], result['actual_model_fp16'], result['actual_model_device'],
+                    result['forward_precision'], result['images'])
     for name in ['box_differences','image_class_differences']:
         checked(path.with_name(name+'.csv'), result[name+'_sha256'])
     metrics = result['metrics']
@@ -247,6 +322,27 @@ def validate_evidence(path):
     if result['decision'] != decision or result['failed_criteria'] != failures:
         raise ValueError('Reported decision disagrees with predeclared parity limits')
     return result
+
+
+def release_existing(bundle_path, evidence_path, output):
+    """Bind the exact previously fitted CPU parameters to accepted CUDA evidence."""
+    evidence = validate_evidence(evidence_path)
+    if evidence['decision'] != 'cpu_accepted':
+        raise ValueError('Material parity differences require a CUDA validation fit')
+    original_hash = '023d19df61a5bd24881f87a1baec1aead6217eb2b22a6afe11c83deb64b6b393'
+    bundle = json.loads(checked(bundle_path, original_hash).read_text())
+    if (bundle['status'] != 'cpu_conditional' or bundle['checkpoint_sha256'] != evidence['checkpoint_sha256']
+            or bundle['input_sha256']['validation_metadata'] != evidence['cpu_metadata_sha256']):
+        raise ValueError('Archived CPU fit provenance mismatch')
+    evidence_hash = sha256_file(evidence_path)
+    bundle['input_sha256']['parity_result'] = evidence_hash
+    bundle['status'] = 'frozen_ready'
+    output.mkdir(parents=True, exist_ok=False)
+    write_json(output/'fitted_calibrators.json', bundle)
+    write_json(output/'calibration_release.json', dict(
+        procedure='Release existing CPU fit after accepted CUDA parity', refit=False,
+        original_fitted_calibrators_sha256=original_hash, parity_result_sha256=evidence_hash,
+        released_fitted_calibrators_sha256=sha256_file(output/'fitted_calibrators.json')))
 
 
 def extract_members(archive, output, expected):
@@ -293,6 +389,10 @@ def main():
     extract.add_argument('--archive', type=Path, required=True)
     extract.add_argument('--freeze', type=Path, required=True)
     extract.add_argument('--output', type=Path, required=True)
+    release = sub.add_parser('release-existing')
+    release.add_argument('--bundle', type=Path, required=True)
+    release.add_argument('--evidence', type=Path, required=True)
+    release.add_argument('--output', type=Path, required=True)
     prep = sub.add_parser('prepare')
     prep.add_argument('--data-root', type=Path, required=True)
     gpu = sub.add_parser('run')
@@ -304,6 +404,8 @@ def main():
     args = parser.parse_args()
     if args.command == 'extract-validation':
         extract_validation(args.archive, args.freeze, args.output)
+    elif args.command == 'release-existing':
+        release_existing(args.bundle, args.evidence, args.output)
     elif args.command == 'prepare':
         prepare(args.cpu_root, args.data_root, args.output)
     else:

@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 from dataset_utils import Box, load_dataset, ground_truth, sha256_file, write_json
 from detection_analysis import export_records
-from runtime_utils import evaluation_args, load_checkpoint, probability, provenance, reject_incomplete_nms
+from runtime_utils import fp32_arguments, evaluation_args, load_checkpoint, probability, provenance, reject_incomplete_nms
 
 
 BASELINE_CHECKPOINT_SHA256 = 'd380d73cd260b399ebe0698102a22cda8fa9170f2ece2b248009aec30ef6e3e9'
@@ -95,7 +95,7 @@ def main(argv=None):
             batch=images[start:start+args.batch]
             results=model.predict(source=[str(p) for p in batch],stream=True,imgsz=args.imgsz,
                                   batch=args.batch,device=args.device,conf=args.conf,iou=args.nms_iou,
-                                  max_det=args.max_det,agnostic_nms=False,augment=False,half=False,
+                                  max_det=args.max_det,agnostic_nms=False,augment=False,**fp32_arguments(),
                                   save=False,verbose=False)
             for result in results:
                 path=by_path[Path(result.path).resolve()]

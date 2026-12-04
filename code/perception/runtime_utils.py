@@ -34,6 +34,19 @@ def provenance(args, weights=None):
     return result
 
 
+def fp32_arguments(config=None):
+    """Select the installed API's explicit full-precision override."""
+    if config is None:
+        from ultralytics.cfg import DEFAULT_CFG_DICT
+        config = DEFAULT_CFG_DICT
+    if 'quantize' in config:
+        # The pinned config maps legacy half=False to quantize=None.
+        return {'quantize': None}
+    if 'half' in config:
+        return {'half': False}
+    raise ValueError('Ultralytics exposes no recognized inference precision setting')
+
+
 def load_checkpoint(weights, names):
     from ultralytics import YOLO
     path=Path(weights).expanduser().resolve()

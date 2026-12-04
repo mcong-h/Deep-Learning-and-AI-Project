@@ -3,7 +3,7 @@ import argparse
 from collections import Counter
 from pathlib import Path
 from dataset_utils import load_dataset, ground_truth, write_csv, write_json, write_resolved_yaml
-from runtime_utils import evaluation_args, load_checkpoint, provenance, reject_incomplete_nms
+from runtime_utils import fp32_arguments, evaluation_args, load_checkpoint, provenance, reject_incomplete_nms
 
 
 def per_class_rows(box_metrics, names, gt_counts, gt_image_counts):
@@ -55,7 +55,7 @@ def main():
         metrics=model.val(data=data,split='test',imgsz=args.imgsz,batch=args.batch,device=args.device,
                           conf=args.conf,iou=args.nms_iou,max_det=args.max_det,workers=0,
                           project=str(out),name='test_evaluation',exist_ok=False,plots=True,
-                          save_json=False,augment=False,half=False,seed=args.seed,deterministic=True)
+                          save_json=False,augment=False,**fp32_arguments(),seed=args.seed,deterministic=True)
     if processed.get('images') != len(images):
         raise ValueError('Validator skipped test images; do not report incomplete test metrics')
     # A mismatch would mean the validator silently dropped or de-duplicated labels.
