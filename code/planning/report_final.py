@@ -58,7 +58,7 @@ def aggregate(rows):
             lo,hi = interval(boot[key][name])
             cis.append(dict(method=m,tolerance=t,reference='absolute',metric=name,estimate=val,low95=lo,high95=hi))
     for method in LABEL:
-        for ref in ('oracle','raw'):
+        for ref in ('oracle','raw','hard'):
             if ref == method:
                 continue
             for name, val in obs[method,tau].items():
@@ -104,6 +104,32 @@ def figures(out, summary, cis):
     plt.close(fig)
 
 
+def presentation_table(out, summary):
+    rows = [r for r in summary if r['main']]
+    fig, ax = plt.subplots(figsize=(10, 4.2))
+    ax.axis('off')
+    ax.set_title('Held-out machine washing and manual review', loc='left', fontsize=17, weight='bold')
+    cols = ['Planning method', 'Unsafe / presented', 'Loads / basket', 'Manual review', 'Safely washed']
+    data = [[LABEL[r['method']], f"{int(r['unsafe'])} ({r['violation_pct']:.2f}%)",
+             f"{r['loads_per_basket']:.2f}", f"{r['manual_review_pct']:.1f}%",
+             f"{r['safe_completion_pct']:.1f}%"] for r in rows]
+    table = ax.table(cellText=data, colLabels=cols, loc='center', cellLoc='center',
+                     colWidths=[.22,.22,.17,.18,.18], bbox=[0,.18,1,.73])
+    table.auto_set_font_size(False)
+    table.set_fontsize(11)
+    for (i,j), cell in table.get_celld().items():
+        cell.set_edgecolor('white')
+        cell.set_facecolor('#203644' if i==0 else ('#eef4f6' if i%2 else 'white'))
+        if i==0: cell.get_text().set(color='white', weight='bold')
+        elif j==0: cell.get_text().set(ha='left', weight='bold')
+    ax.text(0,.06,'809 images · 39 source groups · 216 simulated baskets · 2,427 presentations',
+            transform=ax.transAxes,fontsize=10)
+    ax.text(0,-.01,'Garment percentages include all presented items. Reviewed items remain unresolved.',
+            transform=ax.transAxes,fontsize=10)
+    for ext in ('pdf','png'): fig.savefig(out/f'planning_table.{ext}',dpi=220,bbox_inches='tight')
+    plt.close(fig)
+
+
 def examples(out, table):
     keys = defaultdict(dict)
     for r in read(out/'main_decisions.csv'):
@@ -136,6 +162,21 @@ def examples(out, table):
     return list(chosen.values())
 
 
+def program_use(out):
+    rows = read(out/'main_decisions.csv')
+    result = []
+    for method in LABEL:
+        used = [r for r in rows if r['method']==method and r['action']=='wash']
+        for temp in (30,40,50):
+            for bleach in (0,1):
+                group = [r for r in used if int(r['temperature'])==temp and int(r['bleach'])==bleach]
+                result.append(dict(method=method,temperature=temp,bleach=bleach,washed=len(group),
+                                   unsafe=sum(int(r['violation']) for r in group),
+                                   temperature_breaches=sum(bool({'30C','40C'} & set(r['breached_symbols'].split('|'))) for r in group),
+                                   exclusion_breaches=sum(bool({'DN_wash','hand_wash'} & set(r['breached_symbols'].split('|'))) for r in group)))
+    return result
+
+
 def report(out, table):
     rows=read(out/'basket_results.csv')
     summary,cis=aggregate(rows)
@@ -143,7 +184,9 @@ def report(out, table):
     write_rows(out/'paired_intervals.csv',cis)
     write_rows(out/'main_comparison.csv',[r for r in summary if r['main']])
     write_rows(out/'decision_examples.csv',examples(out,table))
+    write_rows(out/'program_use.csv',program_use(out))
     figures(out,summary,cis)
+    presentation_table(out,summary)
 
 
 if __name__=='__main__':

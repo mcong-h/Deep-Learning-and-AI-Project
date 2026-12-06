@@ -23,3 +23,17 @@ class ScenarioTests(unittest.TestCase):
             a = assign_metadata(str(i), ['wool', 'cotton'])
             self.assertEqual(a, assign_metadata(str(i), ['cotton', 'wool']))
             self.assertFalse(a['prefer_bleach'] and a['color'] != 'white')
+
+    def test_review_stays_in_intake_and_empty_load_rate_is_undefined(self):
+        import math
+        import numpy as np
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'code'))
+        from planning.final_experiment import COUNT_FIELDS
+        from planning.report_final import ratios
+        count = dict.fromkeys(COUNT_FIELDS, 0)
+        count.update(presented=12, deferred=12, unsafe_or_deferred=12, baskets=1)
+        values = ratios(np.array([count[k] for k in COUNT_FIELDS]))
+        self.assertEqual(values['manual_review_pct'], 100)
+        self.assertEqual(values['safe_completion_pct'], 0)
+        self.assertTrue(math.isnan(values['unsafe_load_pct']))
+        self.assertEqual(values['unsafe_or_deferred_pct'], 100)
