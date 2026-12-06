@@ -90,7 +90,10 @@ def probability(value):
     return result
 
 
-def verify_export(directory, groups, names, meta):
+def verify_export(directory, groups, names, meta, *, prefix="validation"):
+    """Audit a saved prediction export against frozen image membership and class order."""
+    if prefix not in {"validation", "test"}:
+        raise ValueError("Unsupported export prefix")
     image_ids = sorted(groups)
     index = {image: i for i, image in enumerate(image_ids)}
     shape = len(index), len(names)
@@ -100,7 +103,7 @@ def verify_export(directory, groups, names, meta):
     counts = np.zeros((len(index), len(COUNT_FIELDS)), dtype=int)
 
     def rows(name, fields):
-        path = directory / f"validation_{name}.csv"
+        path = directory / f"{prefix}_{name}.csv"
         for row in read_rows(path, ["image_id", *fields]):
             image = row["image_id"]
             if image not in index:
@@ -108,16 +111,16 @@ def verify_export(directory, groups, names, meta):
             yield index[image], row
 
     preds, truths = {}, {}
-    for kind, prefix, object_id, column, objects, class_counts in [
+    for kind, class_prefix, object_id, column, objects, class_counts in [
         ("predictions", "predicted", "prediction_id", 1, preds, detection_counts),
         ("ground_truth", "true", "gt_id", 0, truths, truth_counts),
     ]:
-        fields = [object_id, f"{prefix}_class_id", f"{prefix}_class_name"]
+        fields = [object_id, f"{class_prefix}_class_id", f"{class_prefix}_class_name"]
         if kind == "predictions":
             fields.append("confidence")
         for i, row in rows(kind, fields):
-            c = int(row[f"{prefix}_class_id"])
-            if not 0 <= c < len(names) or row[f"{prefix}_class_name"] != names[c]:
+            c = int(row[f"{class_prefix}_class_id"])
+            if not 0 <= c < len(names) or row[f"{class_prefix}_class_name"] != names[c]:
                 raise ValueError(f"Inconsistent {kind} class ID/name")
             key = (i, int(row[object_id]))
             if key[1] < 0 or key in objects:
@@ -141,7 +144,7 @@ def verify_export(directory, groups, names, meta):
             raise ValueError(f"Exported score differs from retained maximum for {image_ids[i]}")
         seen.add(i)
     if len(seen) != len(index):
-        raise ValueError("Missing validation score rows")
+        raise ValueError("Missing image score rows")
 
     args = meta["arguments"]
     per_class = [Counter() for _ in names]
@@ -186,13 +189,13 @@ def verify_export(directory, groups, names, meta):
             raise ValueError(f"Duplicate image or inconsistent counts for {image_ids[i]}")
         seen.add(i)
     if len(seen) != len(index):
-        raise ValueError("Incomplete validation image manifest")
+        raise ValueError("Incomplete image manifest")
     capped_ids = {image_ids[i] for i in np.flatnonzero(counts[:, 1] == args["max_det"])}
     if np.any(counts[:, 1] > args["max_det"]) or set(meta["max_det_reached_images"]) != capped_ids:
         raise ValueError("Image detection counts disagree with the reported detection cap")
     totals = counts.sum(axis=0)
     if meta.get("summary_counts") != dict(zip(COUNT_FIELDS[2:], totals[2:])):
-        raise ValueError("Metadata match totals differ from validation tables")
+        raise ValueError("Metadata match totals differ from export tables")
     return image_ids, truth_counts, detection_counts, scores, per_class, object_errors
 
 
