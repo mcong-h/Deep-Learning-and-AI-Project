@@ -1,0 +1,70 @@
+{
+  "hard_thresholds": {
+    "30C": 0.0015129116363823414,
+    "40C": 0.022986818104982376,
+    "DN_bleach": 0.0013146963901817799,
+    "DN_wash": 0.14071808755397797,
+    "hand_wash": 0.05206868425011635
+  },
+  "inputs_sha256": {
+    "validation_calibrated_oof": "22c03a9ea5d6ff6d8c78be6f1c27fad3ef38c4873e6a93ecebc7a34a16c6ef36",
+    "validation_image_class": "346a4ad94e4af5136e2fd8ab82eacc0ce02f9da4ee3ebd29d6476c8bff52a76e"
+  },
+  "main_tolerance": 0.1,
+  "prevalence": {
+    "30C": 0.43594527363184077,
+    "40C": 0.39490049751243783,
+    "DN_bleach": 0.8917910447761194,
+    "DN_wash": 0.08893034825870647,
+    "hand_wash": 0.13557213930348258
+  },
+  "schema_version": 1,
+  "selective_margins": {
+    "30C": 0.001959666144102812,
+    "40C": 0.012409509159624577,
+    "DN_bleach": 0.015600073616951704,
+    "DN_wash": 0.0822325348854065,
+    "hand_wash": 0.016666147857904434
+  },
+  "tolerance_grid": [
+    0.1,
+    0.25,
+    0.4,
+    0.55,
+    0.7,
+    0.85,
+    0.95
+  ],
+  "validation_groups": 82,
+  "validation_images": 1608,
+  "validation_operating_points": [
+    {
+      "balanced_accuracy": 0.8695195944624858,
+      "tolerance": 0.1
+    },
+    {
+      "balanced_accuracy": 0.8625946332989145,
+      "tolerance": 0.25
+    },
+    {
+      "balanced_accuracy": 0.8150720057582795,
+      "tolerance": 0.4
+    },
+    {
+      "balanced_accuracy": 0.7467341159777177,
+      "tolerance": 0.55
+    },
+    {
+      "balanced_accuracy": 0.6673270333828181,
+      "tolerance": 0.7
+    },
+    {
+      "balanced_accuracy": 0.5306725004640542,
+      "tolerance": 0.85
+    },
+    {
+      "balanced_accuracy": 0.5182774167285878,
+      "tolerance": 0.95
+    }
+  ]
+}
