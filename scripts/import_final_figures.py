@@ -18,8 +18,17 @@ FILES = {
 PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
 
 
+def archive_sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as file:
+        for block in iter(lambda: file.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
 def extract(planning: Path, heldout: Path, destination: Path) -> list[dict]:
     sources = {"planning": planning, "heldout": heldout}
+    archive_hashes = {name: archive_sha256(path) for name, path in sources.items()}
     content = {}
     metadata = []
     for name, (kind, member) in FILES.items():
@@ -34,7 +43,7 @@ def extract(planning: Path, heldout: Path, destination: Path) -> list[dict]:
             "filename": name,
             "source_archive": archive.name,
             "archive_member": member,
-            "source_archive_sha256": hashlib.sha256(archive.read_bytes()).hexdigest(),
+            "source_archive_sha256": archive_hashes[kind],
             "sha256": hashlib.sha256(data).hexdigest(),
             "size_bytes": len(data),
         })
