@@ -66,6 +66,8 @@ Improved aggregate calibration can coexist with less informative individual scor
 
 ## Reproducing each pipeline
 
+For a data-free smoke check after editing source, run the repository [CI workflow](.github/workflows/ci.yml) or the unit tests below. Full numerical reproduction additionally needs the external data/checkpoints documented in each experiment's workflow.
+
 **YOLO and planning.** From the repository root, set up Python 3.11 with the [CPU analysis dependencies and released input instructions](docs/reproduce_final.md). For detector and export tests, also install the [detector dependencies](requirements.txt). The material graph runs without an image dataset. The full artifact-backed checks use the external release in a sibling directory named `final_experiment`. Use a fresh output directory for each replay.
 
 ```sh
@@ -89,7 +91,7 @@ python prepare_yolo_csv.py --dataset "$DATASET" --out data/processed
 
 The [supplementary Colab workflow](experiments/washing_4label/COLAB_WORKFLOW.md) gives the training, temperature fitting, threshold evaluation, score export and planner commands in order. The documented planner uses capacity 4, risk limit 0.20 and evidence limit 0.50.
 
-**Open for teammate review.** On team main at `2b3c7f7` and on the combined tree, four of five supplementary tests pass. The mixed-temperature assertion expects `{30, 40}` for an item bearing both maxima. The planner returns `{30}`, respecting the stricter maximum. The minimal proposed correction is to change this one expected set to `{30}`. A 40°C-only label still permits both programs. [Assertion](experiments/washing_4label/test_planner_core.py) · [Planner](experiments/washing_4label/planner_core.py)
+**Supplementary regression-test status.** The earlier 30°C/40°C assertion mismatch was corrected in commit [`a402801`](https://github.com/mcong-h/Deep-Learning-and-AI-Project/commit/a402801ec8beb81d9f2115fe4c549b99ccb21660). The test now expects the stricter 30°C program for an image annotated with both temperature maxima. Run the commands above or inspect the [repository CI checks](.github/workflows/ci.yml) for the latest test status; this statement does not claim that external Colab training was rerun.
 
 ## Contributions, data and references
 

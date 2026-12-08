@@ -1,4 +1,6 @@
-# Repository audit for team integration
+# Repository audit for team integration (historical snapshot)
+
+> **Archive note:** This audit records GitHub state **before** PR #1 was merged. The primary YOLO / optimization branch has since been merged into `main` through [PR #1](https://github.com/mcong-h/Deep-Learning-and-AI-Project/pull/1) at merge commit `b4d6f165`. The branch/import instructions below are preserved for provenance, **not** current checkout instructions. For current code and reproducibility, start with the [root README](../README.md) and [reproduction guide](reproduce_final.md).
 
 Checked December 7, 2026 (New York), before packaging the presentation update. The team remote is [mcong-h/Deep-Learning-and-AI-Project](https://github.com/mcong-h/Deep-Learning-and-AI-Project).
 
