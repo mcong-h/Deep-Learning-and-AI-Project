@@ -1,0 +1,39 @@
+{
+  "status": "post-hoc main operating point",
+  "tolerance": 0.1,
+  "capacity": 6,
+  "seeds": [
+    104729,
+    104743,
+    104759
+  ],
+  "panels": 8,
+  "source_groups": 39,
+  "images": 809,
+  "baskets": 216,
+  "presentations": 2427,
+  "raw_calibrated_routing_identity_verified": true,
+  "frozen_secondary_gate_verified": true,
+  "fixed_calibrated_review_id_differences": 0,
+  "fixed_calibrated_partition_differences": 0,
+  "fixed_calibrated_decision_row_differences": 0,
+  "release_archives_sha256": {
+    "phase3c_heldout_20261206T181143Z.zip": "a219eb6d2352ff341764e27f17e00fd88a0bee2bf41a2b36c42397f124dc73c3",
+    "phase4_5_planning_20261206T181143Z.zip": "46e55ae9e0f874ecebf4cade1a7aa5f2f6279cffcc2be29f3021fd7a8fd08453"
+  },
+  "used_inputs_sha256": {
+    "heldout/test_image_class.csv": "28c25113084f39dde29cd857d393a91bc1027c27122ae1a3fbed54c066420827",
+    "design/planner_config.json": "348667d06a3c586ba713748d33a690d9a70bfdd10911a781fb743c6030493d12",
+    "planning/scenario_provenance.json": "ad281962f93e8804e125c381e56b6080964a1957bd60f8607e4e8bf0503ecf0b",
+    "planning/scenario_manifest.csv": "e578443b780b56eb5297cf15244405bd6314e1d7b2e3353338a47e35066d0e7e",
+    "planning/main_decisions.csv": "1d9a54ba11650b109bf5ecbc497432efd207874f5d1b537548dff487d287a8dc",
+    "planning/basket_results.csv": "daec62a591b02560da9933d1b13168f91c49216d7743c11937d114a8c8fc284b",
+    "planning/main_comparison.csv": "412d2088542e169b03f274fc2f2dbf24fd21c6de2cd9f2773e9b48f2967c83e0",
+    "repo/code/planning/final_experiment.py": "497a0f80faeb2cca1155f6f2847f242b3bcd37fcdc7407843962c75ebb1a2bad",
+    "repo/code/planning/final_scenarios.py": "bdc262529fa8acde35a4c5a2691e58520b6b6f6963f9e34a3756056ccca2bbfd",
+    "repo/code/planning/garment_planner.py": "a2eb814342265414ebb7fb25fb4bb070fdb905b73be109cbbdc481d7984b8b0e",
+    "repo/code/planning/paper_reproduction.py": "7b28c5b40f93ae5406d84966ca8e2a36ebd9df82807af58b4c68d32119af4701"
+  },
+  "script_sha256": "da4fffe99b6609ea41ac2308fa58e5498782b1df05ed0da7b9ff548beea400ae",
+  "reproduction_command": "PYTHONPATH=code python3 -m planning.fixed_program_ablation --release ../final_experiment --output ../presentation_handoff/ablation"
+}
