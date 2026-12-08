@@ -17,7 +17,7 @@ def allowed_programs(tags: dict[str, bool]) -> set[int]:
     if tags.get("30C", False):
         choices.add(30)
     if tags.get("40C", False):
-        choices.update((30, 40))
+        choices.update((30, 40) if not tags.get("30C", False) else (30,))
     return choices
 
 
