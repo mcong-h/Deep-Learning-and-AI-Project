@@ -49,3 +49,9 @@ runs/
 
 # Frozen image archive supplied separately for CUDA training
 laundry_symbols_clean_frozen.tar.gz
+
+# Colab experimental artifacts (keep small source/metadata in Git only)
+experiments/washing_4label/data/
+experiments/washing_4label/results/
+experiments/washing_4label/*.zip
+experiments/washing_4label/.ipynb_checkpoints/
