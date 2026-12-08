@@ -12,10 +12,8 @@ code/
 ├── compatibility_model.py
 ├── train.py
 ├── perception/
-├── planner/                # historical design notes
 ├── planning/               # implemented optimizer
-├── evaluation/
-└── app/
+└── evaluation/
 ```
 
 ## First Training Prototype
