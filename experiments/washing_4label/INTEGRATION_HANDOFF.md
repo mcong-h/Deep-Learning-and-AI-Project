@@ -1,6 +1,6 @@
-# Integration handoff: ResNet18 baseline vs YOLO main system
+# Supplementary ResNet18 experiment: method, findings, and relationship to YOLO
 
-**Purpose:** Make the independently built ResNet18 / four-label planning work easy to inspect while the project converges on the more comprehensive YOLO + material/program optimization pipeline. **Do not merge the two planners by copying one module over the other.**
+**Scope:** This document records the independent four-label ResNet18 classification and eligibility experiment, and explains how its findings relate to the primary YOLO detection and optimization study. Its planner and metrics are not directly interchangeable with the primary pipeline.
 
 ## What we built
 - Pretrained ResNet18 for four image-level washing symbols (`30C`, `40C`, `hand_wash`, `DN_wash`).
@@ -31,7 +31,7 @@ Planner, 809 photos as 809 simulated garments, `risk_limit=0.20`:
 
 These are descriptive **four-label eligibility** outcomes, not damaged garments. Uncertainty screening reduces *absolute* errors in part by declining to process more images. Calibrated ECE improves, but the calibrated planner's accepted-set false-accept rate does not improve vs raw at the same heuristic limit.
 
-## Why keep this work even if YOLO becomes main
+## Contribution as an independent supplementary experiment
 
 1. **Independent model family.** ResNet18 classifies an entire image, while YOLO locates symbols with bounding boxes.
 2. **Method comparison.** The two approaches offer a potential recognition baseline and an independent sanity check that perception scores require careful downstream thresholds.
@@ -51,7 +51,7 @@ Use the *same frozen underlying images* and same four **image-level presence** l
 
 A direct upstream planner comparison additionally needs consistent policies, fixed capacity, metadata, identical baskets and identical outcome denominators. This integration has **not yet been run**, and should not be claimed as a result.
 
-## Proposed final deliverable
+## Relationship to the final project
 - **Main method:** YOLOv8 detection, its own fitted calibration and the fuller material/color/program planning solver from the separate feature branch.
 - **Baseline / supplementary:** ResNet18 recognition and four-label eligibility simulation.
 - Present one coherent main set of numerical results from the chosen main pipeline; explain our baseline as a separate experiment.
