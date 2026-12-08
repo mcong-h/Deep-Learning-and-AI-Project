@@ -78,7 +78,7 @@ python -m planning.paper_reproduction --output ../replayed-paper --figure
 python -m planning.fixed_program_ablation --release "$RELEASE_DIR" --output ../replayed-control
 ```
 
-For a planning replay from the released image–class table, follow the [frozen experiment commands](docs/reproduce_final.md). The [CUDA workflow](docs/colab_baseline.md) documents the original detector training. The [presentation handoff](docs/presentation_handoff.md) identifies the released figures and decision examples.
+For a planning replay from the released image–class table, follow the [frozen experiment commands](docs/reproduce_final.md). The [CUDA workflow](docs/colab_baseline.md) documents the original detector training. The [final results](docs/final_results.md) and [research audit](docs/final_research_audit.md) document the reported figures and decision examples; the presentation script is kept separately from this public repository.
 
 **ResNet18 and eligibility screening.** In a separate Python environment, start at the repository root. Set `DATASET` to the unpacked four-label study’s YOLO-format dataset, including nested image and label directories. These commands run the available tests and convert annotations:
 

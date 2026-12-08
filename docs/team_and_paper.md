@@ -1,10 +1,10 @@
 # Material compatibility and the Geng reproduction
 
-## Existing team work
+## Development context
 
-The starting point for this audit was local commit `6252957f59d5eed7629a09aba3920a10faee5600` on `codex/care-symbol-baseline`. Git advertised two upstream heads, `main` at `65ecb5300da2ed81e5c85b536c7224b7ff24c8f9` and `docs/research-plan-alignment` at `fde1f56c652b8a6f89e91ebcdf6a9e0291ea6534`. The upstream pull requests list was empty. The public LydiaP10 fork contained an initial scaffold on `main` and `patch-1` and an earlier schema and design notes on `patch-2`. The accessible School Drive project root contained the experiments folder and two baseline documentation files. Unshared work outside these sources remains unverified. [Upstream prototype](https://github.com/mcong-h/Deep-Learning-and-AI-Project/tree/65ecb5300da2ed81e5c85b536c7224b7ff24c8f9/code) · [Research-plan branch](https://github.com/mcong-h/Deep-Learning-and-AI-Project/tree/fde1f56c652b8a6f89e91ebcdf6a9e0291ea6534) · [Fork](https://github.com/LydiaP10/Deep-Learning-and-AI-Project/branches) · [School Drive project](https://drive.google.com/drive/folders/1YGaD9DhaoqoyTrq3uzNr9QhMuF6vCJp9)
+The project originally explored synthetic structured-garment records and a pairwise compatibility MLP. We preserved this prototype as a historical baseline, then developed a paper-grounded material compatibility matrix and a separate care-symbol-based planning experiment. The following table records methodological choices made while moving from the prototype to the research implementation. For the final system and results, see the [project overview](../README.md), [frozen planning protocol](planner_protocol.md) and [final results](final_results.md).
 
-| Component | Evidence at the start of Phase 4 | Integration decision |
+| Component | Original prototype or planned capability | Research implementation choice |
 | --- | --- | --- |
 | Geng reproduction and coloring | The literature review identified Figure 6 as a target. The planner directory held a README describing future algorithms. | Reconstruct Table 2 and enumerate colorings in a standalone module. |
 | Material compatibility | The training prototype defined seven synthetic forbidden pairs. Five agree with Table 2. Its cotton–wool and rayon–wool prohibitions disagree. It omits seven of the paper's twelve edges. | Retain the eight team material IDs. Use the published matrix for graph constraints. |

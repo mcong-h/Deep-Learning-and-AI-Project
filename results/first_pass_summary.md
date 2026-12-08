@@ -1,5 +1,7 @@
 # First-pass care-symbol detection summary — 2026-11-23
 
+> **Historical pre-training snapshot.** The statuses and split sizes below describe the initial November 23 audit only. They do not describe the completed YOLO experiment. The final detector training and planning results are documented in [final results](../docs/final_results.md), and the official run configuration is recorded in [the baseline registry](official_baseline/baseline_20261203_173607.json). This dated report remains available to document the data-quality investigation.
+
 Implemented locally in the team repository `mcong-h/Deep-Learning-and-AI-Project`, branch `codex/care-symbol-baseline`, based on commit `65ecb53`. No remote push, detector training, calibration, planner, or frontend was performed. Existing project documentation and prototype code were preserved.
 
 **Decision: review label quality before launching a credible research baseline.** The implementation and prepared dataset are structurally ready. Semantic label mismatches and extensive apparent source overlap mean the labels/splits should not yet be treated as reliable independent-garment evaluation data.
