@@ -104,6 +104,8 @@ On validation, calibrated screening at risk limit 0.20 accepted 370 / 1,608 imag
 ## Repository Structure
 
 - [`experiments/washing_4label/`](experiments/washing_4label/) — Current experimental four-label ResNet18 training, calibration, inference and simplified planner implementation, with usage instructions and tests.
+- [ResNet18 Colab workflow](experiments/washing_4label/COLAB_WORKFLOW.md) — Dataset conversion, training, calibration, evaluation, prediction export, planner sensitivity tests and backups.
+- [YOLO–ResNet18 integration handoff](experiments/washing_4label/INTEGRATION_HANDOFF.md) — Interface notes, comparable metrics and suggested main-method versus baseline presentation.
 - [`docs/washing_four_label_experiment_results.md`](docs/washing_four_label_experiment_results.md) — Recorded experimental metrics and caveats.
 - [`docs/related_work.md`](docs/related_work.md) — Literature review.
 - [`docs/research_plan.md`](docs/research_plan.md) — Earlier broader research plan.
