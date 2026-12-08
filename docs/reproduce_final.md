@@ -15,12 +15,22 @@ The material graph and enumeration run from this checkout without external data.
 
 | Input | Where to find it | Needed for |
 |---|---|---|
-| Official checkpoint and original test exports | Team Drive folder `MyDrive/Laundry_Project/experiments/baseline_20261203_173607/`, which contains `runs/` and `results/`. The [registry](../results/official_baseline/baseline_20261203_173607.json) records filenames and digests. | Reapply calibration to the original test exports |
-| Parity result, released calibrators and held-out table | Team handoff `phase3c_heldout_20261206T181143Z.zip`, under `verified_release/` and `heldout/test_image_class.csv` | Reapply calibration or run planning directly from the released table |
-| Frozen scenarios and original decisions | Team handoff `phase4_5_planning_20261206T181143Z.zip`, under `planning/` and `design/` | Verify published planning outputs and compare fixed programs |
+| Official checkpoint and original test exports | [Team Drive experiment folder](https://drive.google.com/drive/folders/1tCrgmRkfuqu_Imz1VpS-z1uClRqSiVLJ), which contains `runs/` and `results/`. The [registry](../results/official_baseline/baseline_20261203_173607.json) records filenames and digests. | Reapply calibration to the original test exports |
+| Parity result, released calibrators and held-out table | [phase3c_heldout_20261206T181143Z.zip](https://drive.google.com/file/d/1GpDCtLBnMCdyTIdqWqJEPVKnLeRDHoZ5/view), under `verified_release/` and `heldout/test_image_class.csv` | Reapply calibration or run planning directly from the released table |
+| Frozen scenarios and original decisions | [phase4_5_planning_20261206T181143Z.zip](https://drive.google.com/file/d/1HE1CdLk7Iup7wJBnuAKurJzcTyhkW8aq/view), under `planning/` and `design/` | Verify published planning outputs and compare fixed programs |
 | Frozen 8,043-image training set | `laundry_symbols_clean_frozen.tar.gz` from the team’s CUDA handoff. The [manifest](../results/colab_data_package.json) records its size and checksum. | Retrain the detector |
 
 A fresh Git clone contains the planners, frozen labels, audit metadata and configuration. For the final experiment, obtain the team handoffs from a project member with Drive access. The public [original dataset](../data/README.md) uses different split assignments. The two December 6 ZIPs contain source snapshots at `9271d89` and individual file checksums in `handoff_manifest.json`. Use the current branch for the subsequent fixed-program comparison.
+
+For the full regression check, keep both ZIPs in a sibling directory called `../final_experiment`. From the repository root, extract these members alongside the ZIPs. The fixed-program test looks for this directory and skips its release check when the data are absent.
+
+```sh
+HANDOFF=../final_experiment
+unzip -n "$HANDOFF/phase3c_heldout_20261206T181143Z.zip" 'heldout/*' 'verified_release/*' -d "$HANDOFF"
+unzip -n "$HANDOFF/phase4_5_planning_20261206T181143Z.zip" 'planning/*' 'design/*' -d "$HANDOFF"
+```
+
+On merged main at `b4d6f16`, the [primary suite](../tests) passed all 87 tests with the release available, and the [supplementary suite](../experiments/washing_4label) passed all five. The supplementary Colab metrics remain the original authors’ recorded results.
 
 ## Run the analyses
 
