@@ -1,130 +1,98 @@
-# Uncertainty-Aware AI Laundry Load Planning
+# Uncertainty-aware laundry load planning
 
-**Applied Deep Learning and AI — Fall 2026**
+**Can a planner use uncertain care-symbol predictions to reduce unsafe washing assignments while keeping loads and manual review manageable?** A missed “hand wash” symbol can change whether a garment belongs in a machine at all. An uncertain temperature limit can change which program a whole load can use. We study these decisions with two independent experiments for STAT UN3108 Applied Deep Learning and AI.
 
-## Overview
+## Original paper and research extension
 
-This project studies what happens when imperfect AI recognition is used to make downstream laundry decisions. We recognize care-label washing symbols with a multi-label image classifier, calibrate its scores, and compare how different decision policies screen garments for automatic machine washing and organize accepted garments into loads.
+Geng et al. group garments with known materials. We reconstructed the eight-material compatibility graph from their Table 2. Its 12 incompatible pairs require at least four loads, and enumeration gives 36 distinct minimum-load partitions. The primary experiment adds uncertain care restrictions, simulated colors and cleaning preferences, program choices, and finite machine capacity. [Original paper](https://doi.org/10.2166/ws.2025.075) · [Reproduction and four-load certificate](docs/team_and_paper.md)
 
-Our research question is:
+## Primary method · YOLOv8n detection and uncertainty-aware planning
 
-> **Can accounting for care-label recognition uncertainty reduce unsafe automatic washing decisions without sacrificing too much automation efficiency?**
+1. **Detect care symbols.** The 49-class dataset has 5,626 training, 1,608 validation and 809 test images after keeping exact duplicates and audited source families together. Polygon labels were converted to enclosing boxes and the evaluation labels were frozen. The official 30-epoch YOLOv8n run used 640-pixel inputs, batch 16 and seed 42. The selected checkpoint was from epoch 17. [Integrity review](results/pretraining_integrity_report.md) · [Checkpoint and export registry](results/official_baseline/baseline_20261203_173607.json)
+2. **Estimate image-level symbol presence.** Each image contributes one row per class with its maximum retained detection confidence. A missing detection has a zero raw score and a separate indicator. Four source-grouped validation folds supported calibrator selection. The frozen choices were logistic models for 30C and 40C and constant validation prevalence for DN_bleach. The planner retained raw scores for hand_wash and DN_wash. [Calibration protocol](docs/calibration_methods.md)
+3. **Choose programs and pack loads.** The risk policy screens garment–program pairs using a capped sum of relevant restriction scores. The exact solver packs accepted garments by color, material compatibility, shared program and capacity six, minimizing simulated operating and cleaning-shortfall costs. Each policy sees the same baskets. The risk tolerance of 0.10 was selected on validation before held-out planning. [Frozen planner protocol](docs/planner_protocol.md)
 
-Unlike a classifier-only project, we measure both perception quality and the consequences of decisions made from its predictions.
+## Primary results
 
-## Current Scope
+On 809 held-out images the detector reached box precision **0.3659**, recall **0.3712**, mAP@50 **0.3384** and mAP@50:95 **0.1911**. Across 39,641 image–class observations, held-out Brier score improved for the three calibrated classes. For 30C it fell from 0.3411 to 0.2482. The constant DN_bleach model improved aggregate Brier from 0.2465 to 0.1425 while assigning the same probability to every image. [Held-out results and class-level metrics](docs/final_results.md)
 
-The implemented experiment considers **four washing labels**:
+Three seeds reused the 809 images in 216 simulated baskets, yielding **2,427 garment presentations**. “Unsafe” counts presentations assigned a machine program that breached a frozen care restriction. At the primary operating point:
 
-| Label | Interpretation in our simplified planner |
+| Policy | Unsafe / presented | Loads | Manual reviews | Safely machine-washed | Simulated cleaning shortfall |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Raw risk | 225 (9.27%) | 947 | 717 | 1,485 | 176.55 |
+| Calibrated risk | 171 (7.05%) | 947 | 717 | 1,539 | 202.35 |
+
+That is 54 fewer unsafe assignments, **2.22 percentage points** overall or **24% relative to raw risk**, at an additional 25.80 units of simulated cleaning shortfall. The paired 95% panel-bootstrap interval for the reduction was 0.58 to 4.16 percentage points. Hard thresholding yielded 175 unsafe assignments. Its contrast with calibrated risk included zero. The raw/calibrated ordering reversed at tolerance 0.70. [Full comparison, sensitivity and intervals](docs/final_results.md)
+
+## Post-hoc fixed-program control
+
+We kept the calibrated planner’s garment-level review decisions and assigned every accepted item to a 30°C, bleach-free program. This reproduced every calibrated garment action and load partition at 0.10, including all 171 unsafe assignments. Conservative program choice explains the matched result. The control assumes the same deferrals and leaves the value of a stand-alone deferral rule unresolved. [Matched control, program counts and audit](results/posthoc_fixed_program/README.md)
+
+## Supplementary baseline · ResNet18 four-label eligibility screening
+
+The independent experiment converts detection annotations into four image-level targets (30C, 40C, hand_wash and DN_wash). A pretrained ResNet18 uses weighted binary cross-entropy and four sigmoid outputs. Validation supplies a shared temperature and label thresholds. The planner screens eligibility using the special-care scores and temperature evidence, then greedily groups accepted items with a common temperature, up to four per load. [Implementation and team handoff](experiments/washing_4label/INTEGRATION_HANDOFF.md)
+
+The teammate’s historical Colab run reported best validation micro-F1 **0.4948** and test binary ECE **0.2092 → 0.1778** after temperature scaling. At risk limit 0.20, each of the 809 photos represented one simulated garment:
+
+| Policy | Machine candidates | Manual reviews | False accepts / candidates | Loads |
+| --- | ---: | ---: | ---: | ---: |
+| Oracle | 518 | 291 | 0 / 518 (0%) | 130 |
+| Deterministic | 602 | 207 | 188 / 602 (31.2%) | 151 |
+| Raw | 342 | 467 | 92 / 342 (26.9%) | 86 |
+| Calibrated | 120 | 689 | 37 / 120 (30.8%) | 30 |
+
+Screening reduced absolute false accepts by referring many more photos for review. The false-accept rate among candidates rose. All recorded conflict graphs had zero edges, so load counts largely reflect capacity. [Recorded results and threshold sensitivity](docs/washing_four_label_experiment_results.md)
+
+## What the experiments show together
+
+Improved aggregate calibration can coexist with less informative individual scores, increased review, or more conservative programs. Each experiment needs its own coverage and cost measures to interpret its error counts. The two recognition targets (localized boxes and image-level labels), planner constraints, capacities, thresholds and denominators differ. These independent experiments support no head-to-head accuracy or planner ranking.
+
+## Limitations
+
+- The primary study uses 39 held-out source groups in eight source-disjoint panels. Panel resampling keeps repeated presentations together, but a few panels can drive the interval. Symbol charts can also contain mutually exclusive instructions. [Research audit](docs/final_research_audit.md)
+- Both studies simulate washing. Primary violations measure disagreement with labels, and cleaning shortfall is a preference cost. Neither study measured garment damage or cleaning efficacy.
+- The supplementary study recorded incomplete near-duplicate auditing and inspected test outcomes during development. Its original images, checkpoint and result ZIPs are external. The checked-in scripts reconstruct its workflow. The integration verified their tests and reviewed the recorded results without rerunning the Colab experiment. [Provenance](experiments/washing_4label/COLAB_WORKFLOW.md)
+
+## Repository guide
+
+| Location | Role |
 | --- | --- |
-| `30C` | Machine-wash candidate, maximum 30°C |
-| `40C` | Machine-wash candidate, maximum 40°C |
-| `hand_wash` | Excluded from automatic machine washing |
-| `DN_wash` | Excluded from automatic water washing |
+| [code/perception](code/perception), [code/planning](code/planning), [code/evaluation](code/evaluation), [tests](tests) | Primary detector, calibration, graph and program optimization, audits and tests |
+| [results](results), [docs](docs), [notebooks](notebooks) | Frozen primary configuration, compact research records, protocols and Colab handoffs |
+| [experiments/washing_4label](experiments/washing_4label) | Independent ResNet18 implementation, tests, dependencies and Colab instructions |
+| [code/compatibility_model.py](code/compatibility_model.py), [code/train.py](code/train.py) | Earlier structured-garment prototype with a pairwise MLP trained on synthetic data |
+| [data](data), [poster](poster), [report](report) | Data access notes and course project materials |
 
-The current system **does not** infer material, color, cycle restrictions, or physical garment damage. The results are a *four-label washing-eligibility simulation*, not a real-world guarantee of safe co-washing.
+## Reproducing each pipeline
 
-## End-to-End Pipeline
+**YOLO and planning.** From the repository root, set up Python 3.11 with the [CPU analysis dependencies and released input instructions](docs/reproduce_final.md). For detector and export tests, also install the [detector dependencies](requirements.txt). The material graph runs without an image dataset. The full artifact-backed checks use the external release in a sibling directory named `final_experiment`. Use a fresh output directory for each replay.
 
-```text
-Care-label photo
-       |
-       v
-Pretrained ResNet18 (four independent sigmoid outputs)
-       |
-       +--> Raw label scores
-       |
-       +--> Temperature scaling --> Calibrated scores
-                                       |
-                                       v
-                      Washing-eligibility / risk screening
-                            |                   |
-                            v                   v
-                    Automatic candidates    Manual review
-                            |
-                            v
-                 Shared program + capacity constraints
-                            |
-                            v
-                        Washing loads
-                            |
-                            v
-            Safety–automation–efficiency evaluation
+```sh
+export PYTHONPATH="$PWD/code"
+python -m unittest discover -s tests -v
+python -m planning.paper_reproduction --output ../replayed-paper --figure
+# RELEASE_DIR contains the original December 6 ZIPs plus extracted heldout/, design/ and planning/.
+python -m planning.fixed_program_ablation --release "$RELEASE_DIR" --output ../replayed-control
 ```
 
-**Recognition.** We fine-tune a pretrained ResNet18 using class-weighted binary cross-entropy, partial layer freezing, mild augmentation and early stopping.
+For a planning replay from the released image–class table, follow the [frozen experiment commands](docs/reproduce_final.md). The [CUDA workflow](docs/colab_baseline.md) documents the original detector training. The [presentation handoff](docs/presentation_handoff.md) identifies the released figures and decision examples.
 
-**Calibration.** We fit a temperature using the validation split and compare raw and calibrated confidence estimates.
+**ResNet18 and eligibility screening.** In a separate Python environment, start at the repository root. Set `DATASET` to the unpacked four-label study’s YOLO-format dataset, including nested image and label directories. These commands run the available tests and convert annotations:
 
-**Planning.** We use washing-label rules and heuristic risk/evidence thresholds to determine which *simulated garments* can be automatically assigned to a machine-wash load. We refer other cases for manual review. Accepted candidates are grouped with a maximum of four per load.
+```sh
+cd experiments/washing_4label
+python -m pip install -r requirements.txt
+python -m unittest discover -s . -p 'test_*.py' -v
+python prepare_yolo_csv.py --dataset "$DATASET" --out data/processed
+```
 
-**Evaluation.** We compare an oracle (ground-truth labels), a deterministic prediction policy, raw-score uncertainty screening and calibrated-score uncertainty screening.
+The [supplementary Colab workflow](experiments/washing_4label/COLAB_WORKFLOW.md) gives the training, temperature fitting, threshold evaluation, score export and planner commands in order. The documented planner uses capacity 4, risk limit 0.20 and evidence limit 0.50.
 
-## Dataset
+**Open for teammate review.** On team main at `2b3c7f7` and on the combined tree, four of five supplementary tests pass. The mixed-temperature assertion expects `{30, 40}` for an item bearing both maxima. The planner returns `{30}`, respecting the stricter maximum. The minimal proposed correction is to change this one expected set to `{30}`. A 40°C-only label still permits both programs. [Assertion](experiments/washing_4label/test_planner_core.py) · [Planner](experiments/washing_4label/planner_core.py)
 
-The source dataset contains 49 care-symbol classes in YOLO annotation format. We convert its bounding-box labels to **image-level, multi-hot labels** for the four washing instructions above.
+## Contributions, data and references
 
-| Split | Images |
-| --- | ---: |
-| Train | 5,626 |
-| Validation | 1,608 |
-| Test | 809 |
+Lydia Pan contributed the YOLO detector pipeline, calibration, material-graph reproduction, planning experiments, ablation and research audit. Team contributor `mcong-h` contributed the independent ResNet18 study, eligibility planner and Colab handoff. The earlier team proposal and synthetic prototype remain in the project history. [Initial research plan](docs/research_plan.md) · [Supplementary study overview](experiments/washing_4label/README.md)
 
-Twenty training images without matching annotation files were excluded. Positive training image counts for `30C`, `40C`, `hand_wash` and `DN_wash` are 2,334, 2,124, 735 and 599, respectively. These counts can include augmented images and do not imply independent original photographs.
-
-**The raw dataset, image files and trained model checkpoints are not included in this repository.**
-
-## Key Experimental Results
-
-### Recognition and calibration
-
-- Best validation **micro-F1: 0.4948** (epoch 6).
-- Validation BCE before / after temperature scaling: **0.8285 / 0.5406**.
-- Test binary ECE before / after temperature scaling: **0.2092 / 0.1778**.
-- Test raw F1 for `DN_wash`: **0.573**; `hand_wash`: **0.238**.
-
-Temperature scaling improved the measured probability calibration, but not every label's threshold-tuned F1 improved.
-
-### Planning comparison (809 test images, risk limit 0.20)
-
-| Policy | Automatic candidates | Manual reviews | Simulated loads | False accepts under four-label rules | False-accept rate among candidates |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Oracle | 518 | 291 | 130 | 0 | 0.0% |
-| Deterministic | 602 | 207 | 151 | 188 | 31.2% |
-| Raw uncertainty-aware | 342 | 467 | 86 | 92 | 26.9% |
-| Calibrated uncertainty-aware | 120 | 689 | 30 | 37 | 30.8% |
-
-**Main finding:** improved confidence calibration **did not automatically translate into safer downstream decisions** under the same screening thresholds. Raw uncertainty screening reduced the observed false-accept rate relative to the deterministic baseline, at the cost of additional manual reviews.
-
-On validation, calibrated screening at risk limit 0.20 accepted 370 / 1,608 images with a 7.8% false-accept rate among candidates; on test, it accepted 120 / 809 with a 30.8% rate. This difference highlights limited robustness of the current screening policy. Additional risk-limit sensitivity results are documented in [experiment results](docs/washing_four_label_experiment_results.md).
-
-**How to interpret these metrics:** “False accept” means an image was accepted as a machine-wash candidate despite its *annotated four-label restrictions*. It is **not** a measured probability of physical garment damage. Each care-label photo is treated as one hypothetical garment for the grouping simulation.
-
-## Repository Structure
-
-- [`experiments/washing_4label/`](experiments/washing_4label/) — Current experimental four-label ResNet18 training, calibration, inference and simplified planner implementation, with usage instructions and tests.
-- [ResNet18 Colab workflow](experiments/washing_4label/COLAB_WORKFLOW.md) — Dataset conversion, training, calibration, evaluation, prediction export, planner sensitivity tests and backups.
-- [YOLO–ResNet18 integration handoff](experiments/washing_4label/INTEGRATION_HANDOFF.md) — Interface notes, comparable metrics and suggested main-method versus baseline presentation.
-- [`docs/washing_four_label_experiment_results.md`](docs/washing_four_label_experiment_results.md) — Recorded experimental metrics and caveats.
-- [`docs/related_work.md`](docs/related_work.md) — Literature review.
-- [`docs/research_plan.md`](docs/research_plan.md) — Earlier broader research plan.
-- [`code/`](code/) — Earlier synthetic structured-garment and compatibility-MLP prototype; **not** the current ResNet18 pipeline.
-
-The current experiment's step-by-step commands and required CSV schema are in [the experiment README](experiments/washing_4label/README.md). External training images, checkpoints and Colab-generated results are required to reproduce the reported numerical run. The organized GitHub scripts have not yet been independently rerun end-to-end from a fresh checkout.
-
-## Limitations and Next Steps
-
-- Only four washing labels are modeled. Missing labels, color, material, delicate-cycle restrictions and real washing conditions are not resolved.
-- All reported incompatibility graphs had **zero edges** within the current simplified label constraints. The demonstrated grouping is mainly **capacity-constrained batching**, not evidence of improvements from complex graph coloring.
-- The risk limit is a heuristic threshold on predicted safety-related labels, **not** a calibrated probability of garment damage.
-- We have not fully ruled out visually similar or augmented images across data splits; the test set has been inspected during iterative development.
-- Future work includes more complete garment constraints, a richer compatibility model, independent-image evaluation and validation of real-world decision outcomes.
-
-## Related Work
-
-This work combines research on care-symbol recognition, laundry sorting and optimization, and confidence calibration / selective prediction. See [related work](docs/related_work.md).
-
-## Project Status
-
-**Working experimental prototype:** recognition, calibration, four-label eligibility screening, capacity-constrained grouping, and exploratory evaluation have been implemented and run in Colab. The current repository contains an organized implementation and recorded results, with the data and checkpoint kept outside Git.
+Both studies credit the FormulaE workspace contributors for *Laundry Symbols v1* on Roboflow (CC BY 4.0). The primary study documents the changed split, polygon conversion and adjudicated evaluation labels. The supplementary study converts symbols to image-level targets. The repository license covers the code. [Data source, license and preparation](data/README.md) · [Code license](LICENSE) · [Geng et al.](https://doi.org/10.2166/ws.2025.075) · [Related work](docs/related_work.md)

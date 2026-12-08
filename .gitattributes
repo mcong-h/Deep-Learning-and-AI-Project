@@ -1,0 +1,2 @@
+# Preserve audit/freeze artifact bytes across platforms: hashes include CSV CRLF.
+results/** -text whitespace=cr-at-eol

@@ -1,0 +1,75 @@
+{
+  "status": "pass_with_warnings",
+  "class_count": 49,
+  "total_images": 8043,
+  "total_objects": 50305,
+  "raw_annotation_rows": 50305,
+  "splits": {
+    "train": {
+      "images": 5626,
+      "label_files": 5626,
+      "objects": 34806,
+      "raw_annotation_rows": 34806,
+      "empty_labels": 0,
+      "missing_labels": 0,
+      "orphan_labels": 0,
+      "unreadable_images": 0,
+      "dimensions": {
+        "640x640": 5626
+      },
+      "image_modes": {
+        "RGB": 5626
+      }
+    },
+    "val": {
+      "images": 1608,
+      "label_files": 1608,
+      "objects": 10314,
+      "raw_annotation_rows": 10314,
+      "empty_labels": 0,
+      "missing_labels": 0,
+      "orphan_labels": 0,
+      "unreadable_images": 0,
+      "dimensions": {
+        "640x640": 1608
+      },
+      "image_modes": {
+        "RGB": 1608
+      }
+    },
+    "test": {
+      "images": 809,
+      "label_files": 809,
+      "objects": 5185,
+      "raw_annotation_rows": 5185,
+      "empty_labels": 0,
+      "missing_labels": 0,
+      "orphan_labels": 0,
+      "unreadable_images": 0,
+      "dimensions": {
+        "640x640": 809
+      },
+      "image_modes": {
+        "RGB": 809
+      }
+    }
+  },
+  "errors": 0,
+  "annotation_image_warnings": 2,
+  "issue_counts": {
+    "tiny_box": 2
+  },
+  "path_warnings": [],
+  "source_groups": 383,
+  "cross_split_exact_image_groups": 0,
+  "cross_split_decoded_image_groups": 0,
+  "cross_split_source_groups": 0,
+  "largest_train_to_smallest_nonzero_ratio": 729.375,
+  "notes": [
+    "Source grouping uses filename before .rf.; common filenames alone do not prove common source.",
+    "Raw class object counts include all rows with valid class IDs; valid_boxes and per-class images include only parseable boxes.",
+    "Bounding boxes are counted as supplied, including suspicious duplicates.",
+    "Structural pass does not establish split independence or semantic annotation correctness."
+  ],
+  "dataset_fingerprint": "cc74315d6b4e0310ca8a142af0d467fa2950339efeab3afd518759a443772a80"
+}

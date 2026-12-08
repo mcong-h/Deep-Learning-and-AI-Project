@@ -1,0 +1,6 @@
+image_id,gt_id,source_label_line,annotated_class_id,annotated_class_name,visually_suggested_class,evidence,status
+train/images/0-LM31BkAAv6VIS8_KJRqbUvCq28BLgWFFgYHhXCJlA_jpg.rf.75a22044ed2096cedcce31038f5cff56.jpg,3,4,1,40C,95C,Printed 95 and caption Wash at or below 95C,needs_manual_review_not_relabelled
+train/images/0-LM31BkAAv6VIS8_KJRqbUvCq28BLgWFFgYHhXCJlA_jpg.rf.75a22044ed2096cedcce31038f5cff56.jpg,29,30,33,line_dry,iron,Plain iron icon and caption Iron,needs_manual_review_not_relabelled
+train/images/0-LM31BkAAv6VIS8_KJRqbUvCq28BLgWFFgYHhXCJlA_jpg.rf.75a22044ed2096cedcce31038f5cff56.jpg,40,41,32,iron_medium,iron_low,One-dot iron and caption Low Temp,needs_manual_review_not_relabelled
+train/images/0-LM31BkAAv6VIS8_KJRqbUvCq28BLgWFFgYHhXCJlA_jpg.rf.75a22044ed2096cedcce31038f5cff56.jpg,42,43,24,dry_clean_petrol_only,tumble_dry_no_heat,Filled circle in square; caption Tumble Dry No Heat,needs_manual_review_not_relabelled
+train/images/0-LM31BkAAv6VIS8_KJRqbUvCq28BLgWFFgYHhXCJlA_jpg.rf.75a22044ed2096cedcce31038f5cff56.jpg,43,44,46,tumble_dry_normal,wring,Wring icon and caption Wring,needs_manual_review_not_relabelled

@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "images": 8043,
+  "objects": 50305,
+  "all_images_preserved": true,
+  "labels_byte_identical_to_prepared": true,
+  "zero_cross_split_identified_groups": true,
+  "manifest_sha256": "5f4edc86fbc09894b37bb3451e6a97be236451c1e1e78d8bb58d1cb81c0de27e",
+  "source_links_sha256": "15017ce51339c4a70937e0a07587fcf48128e2771ee10e9d01ed965d723475be",
+  "training_started": false
+}

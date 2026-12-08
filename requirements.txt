@@ -1,0 +1,5 @@
+# Python 3.10+; install a platform-appropriate PyTorch/CUDA wheel first on GPU hosts.
+# Ultralytics installs torch, torchvision, numpy, matplotlib, etc. transitively.
+ultralytics==8.4.216
+PyYAML==6.0.3
+Pillow>=10,<14

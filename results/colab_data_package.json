@@ -1,0 +1,10 @@
+{
+  "filename": "laundry_symbols_clean_frozen.tar.gz",
+  "sha256": "acc0bfec3985bd003c401be6fea398f738b2e68616c4143c76d537e31dcfbcbb",
+  "bytes": 1054048213,
+  "files": 16087,
+  "images": 8043,
+  "labels": 8043,
+  "freeze_sha256": "3137038f526db53ca1937f2e13bca48c376ef17dfaf9d0c52c015f96d8b0394b",
+  "description": "Exact frozen clean split; images, corrected/converted labels, portable data.yaml only. No cache files; no allocation or annotation changes."
+}

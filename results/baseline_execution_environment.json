@@ -1,0 +1,15 @@
+{
+  "environment": "Apple M1, 8 GiB unified RAM, macOS 15.6.1, Python 3.11.2",
+  "cuda_available": false,
+  "device": "mps",
+  "batch": 16,
+  "workers": 0,
+  "seed": 42,
+  "epochs": 30,
+  "imgsz": 640,
+  "patience": 0,
+  "initial_weights_sha256": "f59b3d833e2ff32e194b5bb8e08d211dc7c5bdf144b90d2c8412c47ccfc83b36",
+  "freeze_sha256": "3137038f526db53ca1937f2e13bca48c376ef17dfaf9d0c52c015f96d8b0394b",
+  "startup_note": "Initial launches stopped before optimization while blocked reading iCloud-evicted bytecode. Recreated same dependency versions outside synced Documents and redirected bytecode cache. First actual optimization uses this unchanged configuration.",
+  "determinism_note": "MPS scatter_reduce and index_put_with_accumulate warn that deterministic implementations are unavailable; seed fixed but bitwise repeatability is not guaranteed."
+}

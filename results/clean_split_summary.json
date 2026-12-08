@@ -1,0 +1,39 @@
+{
+  "seed": 42,
+  "original_images": {
+    "train": 5645,
+    "val": 1587,
+    "test": 811
+  },
+  "clean_images": {
+    "val": 1608,
+    "train": 5626,
+    "test": 809
+  },
+  "clean_objects": {
+    "train": 34806,
+    "val": 10314,
+    "test": 5185
+  },
+  "allocation_groups": {
+    "train": 241,
+    "val": 82,
+    "test": 39
+  },
+  "original_prefix_groups": 383,
+  "normalized_family_groups": 380,
+  "union_groups": 362,
+  "cross_split_exact_duplicate_groups": 0,
+  "cross_split_family_groups": 0,
+  "optimization": {
+    "restarts": 20,
+    "proposals_per_restart": 12000,
+    "cost": 0.20530917252958067,
+    "target_ratios": [
+      0.7,
+      0.2,
+      0.1
+    ]
+  },
+  "no_semantic_relabels": true
+}

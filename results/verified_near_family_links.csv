@@ -1,0 +1,14 @@
+family_a,family_b,image_a,image_b,distance,inliers,inlier_ratio,span
+dqwre2w,laundry-symbols-deciphered-heres-what-care-labels-your-clothes-really-say-1280x600,train/images/dqwre2w_jpg.rf.80d0a8d2651faaa9e1137224c6697d8d.jpg,train/images/laundry-symbols-deciphered-heres-what-care-labels-your-clothes-really-say-1280x600_jpg.rf.2b822f5609e3e247f40b7b0f7f026ebc.jpg,0,739,0.9853333333333333,0.7291104
+fcce713770d207e3179543cbb17ba35b,washing-instructions-1024x919,train/images/fcce713770d207e3179543cbb17ba35b_jpg.rf.d022d7cee5cdac279ad31211fe7caa59.jpg,val/images/washing-instructions-1024x919_jpg.rf.446c743cbbd850842b0088c050689444.jpg,0,1158,0.9586092715231788,0.896875
+img37,wash-care-labels-250x250,train/images/img37_jpg.rf.30b86bbb443cffc1627a69e860b938e9.jpg,train/images/wash-care-labels-250x250_jpg.rf.981307ca768df560b58339d83f5b9c66.jpg,0,1166,0.9898132427843803,0.546875
+104739654-cloth-label-tag-with-laundry-care-instructions,img24,train/images/104739654-cloth-label-tag-with-laundry-care-instructions_jpg.rf.26319abc144c63d2956a8cd2471f89ed.jpg,val/images/img24_jpg.rf.f253e27cbc6e783856b0fa85c2b96752.jpg,2,1287,0.99,0.71841335
+anyconv-com__images-1-,img4,train/images/AnyConv-com__images-1-_jpg.rf.37912f792c834d26dfbe2eb98422b84e.jpg,train/images/img4_jpg.rf.f738258c1eb747da08bbabb41085d47f.jpg,2,773,0.9555006180469716,0.859625
+dwqr,img33,train/images/dwqr_jpg.rf.a9ab803e3b82981870e348186bd59b01.jpg,train/images/img33_jpg.rf.de359baf76fcabfa907f0e1e9dba13a7.jpg,2,913,0.9806659505907627,0.7405625
+img85,label,train/images/img85_jpg.rf.622ed15ca0bb2a0917a05d4823430a3e.jpg,train/images/label_jpg.rf.3cc445b128ebcdf93c665ba70bf9ea08.jpg,2,882,0.9713656387665198,0.5983632
+test34,test37,train/images/test37_jpg.rf.b00db71096067704962e33b6371196ee.jpg,val/images/test34_jpg.rf.6bea5ede48fc88eedfda11cb8f82b511.jpg,2,1306,0.9969465648854962,0.7236002
+39,test39,train/images/39_jpg.rf.746af052e4a58427a7f330bb564ca4ad.jpg,train/images/test39_jpg.rf.4d6be2f26a821039870157f09593e391.jpg,4,901,0.9879385964912281,0.500148
+13,test13,train/images/13_jpg.rf.6468bdb511afce763872244b0a157109.jpg,train/images/test13_jpg.rf.4e97d5fdc43378c0e6cb4fd73aa02b07.jpg,6,771,0.9685929648241206,0.5636046
+6,test6,train/images/6_jpg.rf.0a0464f5dbd88fd6e5dac3da7df75a4e.jpg,test/images/test6_jpg.rf.24fed719f499e961896414451ac05505.jpg,6,546,0.9837837837837838,0.47259933
+img41,img49,train/images/img41_jpg.rf.499b15e662e1b01a49354fe4c0d451da.jpg,train/images/img49_jpg.rf.e2231f1c1d4459e2d4714d80f63420f6.jpg,6,736,0.9879194630872483,0.5582126
+img58,istockphoto-1178537453-612x612,train/images/img58_jpg.rf.9dff086af33fe7e26ac6be8f4810f7b2.jpg,train/images/istockphoto-1178537453-612x612_jpeg_jpg.rf.cc4ff7dc544bfcca4a0aaaf2550ecfcc.jpg,6,130,0.8666666666666667,0.4027968
