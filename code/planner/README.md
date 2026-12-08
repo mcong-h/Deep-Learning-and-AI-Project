@@ -1,4 +1,6 @@
-# Planner Module
+# Planner Module (Historical Proposal)
+
+> **Historical planning placeholder, not the implemented final solver.** The primary YOLO-linked material/color/program optimizer and exact basket packing are implemented in [`code/planning/`](../planning/) and described in [the frozen protocol](../../docs/planner_protocol.md). The supplementary ResNet18 simplified capacity grouping is in [`experiments/washing_4label/`](../../experiments/washing_4label/). The original plan below is retained for development history.
 
 This module will contain the laundry grouping algorithms.
 
