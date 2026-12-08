@@ -25,7 +25,19 @@ This folder documents the December 2026 Colab experiments. It **does not replace
 - Every photograph is treated as one simulated garment; actual fabric/color/cycle requirements and physical garment safety were not evaluated.
 - Some images may be augmented or visually duplicated across splits. Filename-only overlap checks do not rule this out. Test results have been inspected during experimentation; do not describe them as a pristine final holdout.
 
-## Integration
-`planner_core.py` provides dependency-free, small-scale grouping rules and smoke-testable functions. To reproduce the **full trained perception pipeline**, use the matching Colab scripts/checkpoint produced in the experiment; the data and trained model are intentionally omitted here. Run `python -m unittest discover -s experiments/washing_4label -p 'test_*.py'` for rules tests.
+## Reproducing with external Colab data and checkpoint
+Run these commands **from this directory** after preparing CSV files with absolute accessible image paths. The image archives, processed CSVs, trained checkpoint and observed run outputs are intentionally not committed.
+
+```bash
+pip install -r requirements.txt
+python train.py --data-dir data/processed --epochs 12 --batch-size 16 --patience 4 --output results/new_dataset
+python calibrate.py --checkpoint results/new_dataset/washing_model.pt --val-csv data/processed/val_split.csv --output results/new_dataset/temperature.json
+python evaluate_thresholds.py --checkpoint results/new_dataset/washing_model.pt --val-csv data/processed/val_split.csv --test-csv data/processed/test_split.csv --temperature results/new_dataset/temperature.json --out results/new_dataset/threshold_evaluation.json
+python predict.py --test-csv data/processed/test_split.csv --checkpoint results/new_dataset/washing_model.pt --temperature results/new_dataset/temperature.json --predictions results/new_dataset/planning_predictions.csv
+python run_planner.py --predictions results/new_dataset/planning_predictions.csv --thresholds results/new_dataset/thresholds.json --capacity 4 --risk-limit 0.20 --evidence-limit 0.50 --output results/new_dataset/planner_results
+python -m unittest discover -s . -p 'test_*.py'
+```
+
+`planner_core.py` is the limited compatibility/capacity core. The separated scripts reflect the successful Colab methodology but have not been independently retrained end-to-end from this GitHub checkout. The newer CLI is deliberately smaller than the original Colab `run_planner.py`, and may not reproduce identically ordered group assignments. Do not claim physical safety from these outputs.
 
 See [experiment results](../../docs/washing_four_label_experiment_results.md).
