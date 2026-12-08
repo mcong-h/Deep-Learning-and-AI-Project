@@ -4,9 +4,8 @@ This workflow uses the adjudicated, frozen clean split. It never rebuilds splits
 
 ## Files to bring
 
-Upload these two supplied handoff files to Colab's `/content` directory using the Files panel (or copy them from your mounted Google Drive):
+Obtain the frozen image archive in Colab's `/content` directory (or copy it from the team Drive). The code is now available directly from the team's GitHub `main` branch; a historical Git bundle is **not required**.
 
-- `care-symbol-baseline.bundle`: the complete committed repository branch, including all scripts and audit/freeze artifacts.
 - `laundry_symbols_clean_frozen.tar.gz`: the exact prepared dataset, about 1.1 GB. Extracts to `data/laundry_symbols_clean/` inside the repository.
 
 The repository checkout must contain `requirements.txt`, `code/perception/`, and `results/`. The essential results files are `evaluation_label_freeze.json`, `clean_split_manifest.csv`, `clean_class_counts.csv`, `wash_subset_counts.csv`, `colab_data_package.sha256`, and the adjudication evidence. Keep all of `results/` to preserve provenance and the historical original-split ground-truth reference. `tests/` supports optional software verification; `docs/` explains the protocol.
@@ -15,29 +14,19 @@ The dataset contains `data.yaml`, `train/images/`, `train/labels/`, `valid/image
 
 You do not need the original Roboflow download, the earlier detection-only dataset, the `laundry_symbols_clean 2` local duplicate folder, the local virtual environments, local MPS run, or any local checkpoint. Dataset images and checkpoints remain outside Git.
 
-## 1. Select a GPU and obtain the exact committed branch
+## 1. Select a GPU and obtain the committed source
 
 In Colab select **Runtime → Change runtime type → GPU** before setup. A GPU allocation is subject to availability; the check below intentionally fails if CUDA is unavailable. [Colab FAQ](https://research.google.com/colaboratory/faq.html).
 
-Run this Colab cell after both handoff files are in `/content`:
+Run this Colab cell in a fresh runtime:
 
 ```python
 !git clone https://github.com/mcong-h/Deep-Learning-and-AI-Project.git /content/Deep-Learning-and-AI-Project
 %cd /content/Deep-Learning-and-AI-Project
-!git fetch /content/care-symbol-baseline.bundle codex/care-symbol-baseline
-!git checkout -B codex/care-symbol-baseline FETCH_HEAD
-!git log -1 --oneline
+!git rev-parse HEAD
 ```
 
-The bundle fetch is required: this handoff was committed locally and was not pushed to GitHub. A plain GitHub clone alone does not contain the new work. Alternatively, the bundle is a self-contained repository and can be cloned directly instead of the entire cell above:
-
-```python
-!git clone --branch codex/care-symbol-baseline /content/care-symbol-baseline.bundle /content/Deep-Learning-and-AI-Project
-%cd /content/Deep-Learning-and-AI-Project
-!git remote set-url origin https://github.com/mcong-h/Deep-Learning-and-AI-Project.git
-```
-
-Run only one clone method in a fresh `/content/Deep-Learning-and-AI-Project` directory.
+This checks out the published `main` branch. To reproduce a historical experiment exactly, use the source commit identified by the [official run registry](../results/official_baseline/baseline_20261203_173607.json) and the accompanying frozen dataset and configuration. The former bundle-only instructions documented the pre-merge development state and are no longer required for new users.
 
 ## 2. Install dependencies and check CUDA
 
@@ -181,6 +170,6 @@ print({k:metrics[k] for k in ['map50','map50_95','precision','recall']})
 print('Best epoch:',progress['best_epoch'])
 ```
 
-With the Drive links above, all results, checkpoints and logs are already persisted under `MyDrive/laundry_baseline_frozen_01/`. Keep the exact Git bundle, dataset archive/checksum and environment records alongside them. The original local adjudication and frozen-label hash are unchanged by this CUDA handoff.
+With the Drive setup above, results, checkpoints and logs can be persisted under `MyDrive/laundry_baseline_frozen_01/`. Keep the exact Git bundle, dataset archive/checksum and environment records alongside them. The original local adjudication and frozen-label hash are unchanged by this CUDA handoff.
 
 A failed or interrupted evaluation/export is retained in the ledger and requires explicit recovery; do not delete the ledger or blindly rerun test evaluation.
