@@ -29,3 +29,9 @@ data/raw/
 # Editor settings
 .vscode/
 .idea/
+
+# Colab experimental artifacts (keep small source/metadata in Git only)
+experiments/washing_4label/data/
+experiments/washing_4label/results/
+experiments/washing_4label/*.zip
+experiments/washing_4label/.ipynb_checkpoints/
