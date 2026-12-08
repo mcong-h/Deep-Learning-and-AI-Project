@@ -1,5 +1,7 @@
 # Code Structure
 
+> **Historical prototype guide.** This page describes the early synthetic pairwise-MLP training workflow, not the project's final YOLO main approach. Current primary detection, calibration and optimization live in [`perception/`](perception/) and [`planning/`](planning/), with evidence in [the project README](../README.md) and [final results](../docs/final_results.md). The independent ResNet18 baseline is in [`experiments/washing_4label/`](../experiments/washing_4label/).
+
 The codebase is organized around the research pipeline rather than the final user interface.
 
 ```text
@@ -10,7 +12,8 @@ code/
 ├── compatibility_model.py
 ├── train.py
 ├── perception/
-├── planner/
+├── planner/                # historical design notes
+├── planning/               # implemented optimizer
 ├── evaluation/
 └── app/
 ```
