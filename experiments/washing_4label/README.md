@@ -25,8 +25,16 @@ This folder documents the December 2026 Colab experiments. It **does not replace
 - Every photograph is treated as one simulated garment; actual fabric/color/cycle requirements and physical garment safety were not evaluated.
 - Some images may be augmented or visually duplicated across splits. Filename-only overlap checks do not rule this out. Test results have been inspected during experimentation; do not describe them as a pristine final holdout.
 
+## Read this first (team handoff)
+
+- [Full Colab workflow, including nested YOLO → four-label CSV conversion](COLAB_WORKFLOW.md)
+- [ResNet18 versus YOLO integration guide and metric comparability](INTEGRATION_HANDOFF.md)
+- [Original exploration results and their limits](../../docs/washing_four_label_experiment_results.md)
+
+**Recommended final project architecture:** Keep YOLO + the fuller optimization pipeline as the main method, and present this ResNet18 classifier and simplified grouping as an independent baseline. Do not combine outputs from differently configured experiments into a single purported end-to-end result.
+
 ## Reproducing with external Colab data and checkpoint
-Run these commands **from this directory** after preparing CSV files with absolute accessible image paths. The image archives, processed CSVs, trained checkpoint and observed run outputs are intentionally not committed.
+Run these commands **from this directory** after preparing CSV files with absolute accessible image paths. To prepare those CSVs, first run `python prepare_yolo_csv.py --dataset '/path/to/laundry_symbols_clean' --out data/processed` (see the Colab workflow for Google Drive paths). The image archives, processed CSVs, trained checkpoint and observed run outputs are intentionally not committed.
 
 ```bash
 pip install -r requirements.txt
