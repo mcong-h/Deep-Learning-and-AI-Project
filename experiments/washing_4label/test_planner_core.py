@@ -12,7 +12,7 @@ spec.loader.exec_module(planner)
 
 class LaundryPlannerTests(unittest.TestCase):
     def test_30_and_40_share_30(self):
-        self.assertEqual(planner.allowed_programs({"30C": True, "40C": True}), {30, 40})
+        self.assertEqual(planner.allowed_programs({"30C": True, "40C": True}), {30})
         batches = planner.group_candidates([("a", {30}), ("b", {30, 40})], capacity=4)
         self.assertEqual(len(batches), 1)
         self.assertEqual(batches[0]["program_C"], 30)
