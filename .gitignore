@@ -46,3 +46,6 @@ runs/
 
 # Local duplicate copies of prepared datasets (e.g. Finder/iCloud copies)
 /data/laundry_symbols_clean*/
+
+# Frozen image archive supplied separately for CUDA training
+laundry_symbols_clean_frozen.tar.gz
