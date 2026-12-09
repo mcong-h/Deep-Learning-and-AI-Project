@@ -70,9 +70,8 @@ def plan_action():
 
 
 def metadata_default(gid):
-    # Conservative UI defaults are user inputs, never visual predictions.
-    return {"garment_id": gid, "material": "cotton", "color": "dark",
-            "preferred_temp": 30, "prefer_bleach": False}
+    # Only material and color are entered by users; the adapter supplies neutral preferences.
+    return {"garment_id": gid, "material": "cotton", "color": "dark"}
 
 
 def init_state():
@@ -112,7 +111,7 @@ def render_garments():
             st.write("Add 2–6 care-label photos for a quick classroom demonstration.")
             st.caption("You supply the material and color. The model recognizes care symbols only.")
         return
-    st.caption("Check these manual inputs. Defaults are cotton, dark and 30°C; they are not inferred from the photo.")
+    st.caption("Select material and color for each garment. Defaults are cotton and dark; neither is inferred from the photo. Washing programs come from care-label evidence and planner rules.")
     before = json.dumps([i["metadata"] for i in items], sort_keys=True)
     for start in range(0, len(items), 4):
         columns = st.columns(min(len(items)-start, 4))
@@ -128,16 +127,7 @@ def render_garments():
                     format_func=lambda s: s.replace("_", " / ").title(), key=f"material-{prefix}")
                 m["color"] = st.selectbox("Color", ["white", "light", "dark"],
                     index=["white", "light", "dark"].index(m["color"]), key=f"color-{prefix}")
-                m["preferred_temp"] = st.selectbox("Preferred temperature", [30, 40, 50],
-                    index=[30, 40, 50].index(m["preferred_temp"]), format_func=lambda t: f"{t}°C",
-                    help="A soft preference, not a care-label instruction. 50°C is a study program option.",
-                    key=f"temp-{prefix}")
-                if m["color"] == "white":
-                    m["prefer_bleach"] = st.checkbox("Prefer oxygen bleach", value=m["prefer_bleach"],
-                        key=f"bleach-{prefix}", help="The planner may decline this preference.")
-                else:
-                    m["prefer_bleach"] = False
-                    st.caption("Bleach options apply only to whites.")
+
     if before != json.dumps([i["metadata"] for i in items], sort_keys=True):
         clear_results()
 
@@ -202,8 +192,9 @@ def render_plan():
                             f'{"Oxygen bleach" if load.program.bleach else "No bleach"}</span></div>', unsafe_allow_html=True)
                 st.write(explanation["text"])
                 with st.expander("Why this program?"):
-                    st.write("The existing exact solver minimizes simulated operating cost plus unmet temperature/bleach preferences. "
-                             "Ties favor fewer loads, then lower temperatures and no bleach.")
+                    st.write("This demo uses neutral washing preferences (30°C target, no bleach requested), "
+                             "so the solver minimizes simulated operating cost subject to care-label risk, "
+                             "material, color and capacity constraints. Ties favor fewer loads.")
                     st.json(explanation, expanded=False)
                     st.caption("The restriction-score sum is a decision index, not a probability of physical damage. "
                                "Costs and material rules are study assumptions, not measured washing performance.")
@@ -274,7 +265,8 @@ with st.sidebar:
         st.caption("Keep the extracted verified_release directory intact, including frozen_calibration and parity.")
         st.json(runtime_versions(), expanded=False)
     st.divider()
-    st.caption("Research demonstration. Material, color and preferences are entered manually. "
+    st.caption("Research demonstration. Material and color are entered manually. "
+               "The demo has no adjustable washing preferences; neutral preferences are used internally. "
                "Only the study's washing restrictions are modeled. No training, no oracle, no ground-truth lookup.")
 
 if mode != st.session_state.mode_previous:
@@ -314,7 +306,7 @@ if mode == "Live photos":
                     # A revision in widget keys prevents metadata leaking to a different photo.
                     st.session_state.metadata_revision = digest(json.dumps(signature).encode())[:16]
                     for key in list(st.session_state):
-                        if key.startswith(("material-", "color-", "temp-", "bleach-")):
+                        if key.startswith(("material-", "color-")):
                             del st.session_state[key]
                 except DemoError as exc:
                     st.session_state["items"] = []
@@ -332,7 +324,7 @@ else:
             st.session_state.upload_signature = replay_hash
             st.session_state.pop("replay_error", None)
             for key in list(st.session_state):
-                if key.startswith(("material-", "color-", "temp-", "bleach-")):
+                if key.startswith(("material-", "color-")):
                     del st.session_state[key]
             if replay:
                 try:
