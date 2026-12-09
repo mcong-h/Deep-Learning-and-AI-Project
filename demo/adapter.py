@@ -256,11 +256,11 @@ def make_garment(metadata: dict, observation: dict) -> Garment:
     gid = metadata.get("garment_id")
     if not isinstance(gid, str) or not gid.strip() or len(gid) > 80 or gid != observation.get("garment_id"):
         raise DemoError("Garment identifiers are missing or do not match their photos.")
-    if type(metadata.get("prefer_bleach")) is not bool or type(metadata.get("preferred_temp")) is not int:
-        raise DemoError("Use a supported temperature and a yes/no bleach preference.")
+    # The classroom demo has no adjustable cleaning preferences. Older replay JSON
+    # may contain these fields; ignore them rather than silently applying stale values.
     try:
-        return Garment(gid, metadata["material"], metadata["color"], metadata["preferred_temp"],
-                       metadata["prefer_bleach"], validate_scores(observation["raw"]),
+        return Garment(gid, metadata["material"], metadata["color"], 30,
+                       False, validate_scores(observation["raw"]),
                        validate_scores(observation["calibrated"]), truth=frozenset())
     except (KeyError, ValueError) as exc:
         raise DemoError(f"Invalid garment metadata or care scores: {exc}") from exc
