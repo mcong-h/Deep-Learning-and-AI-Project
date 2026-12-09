@@ -1,0 +1,5 @@
+# UI and adapter only. Live inference additionally needs requirements-inference.txt.
+streamlit==1.68.0
+numpy>=1.26,<3
+Pillow>=10,<14
+PyYAML==6.0.3
