@@ -1,0 +1,10 @@
+assets/
+recordings/
+.runtime/
+*.zip
+*.pt
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.heic
